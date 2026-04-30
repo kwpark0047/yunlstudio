@@ -1,0 +1,76 @@
+import { lazy, Suspense } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/hooks/useAuth";
+import { ThemeProvider } from "@/hooks/useTheme";
+import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import Studio from "./pages/Studio";
+import Gallery from "./pages/Gallery";
+import Board from "./pages/Board";
+import BoardDetail from "./pages/BoardDetail";
+import Program from "./pages/Program";
+import NotFound from "./pages/NotFound";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminStudio from "./pages/admin/AdminStudio";
+import AdminGallery from "./pages/admin/AdminGallery";
+import AdminPosts from "./pages/admin/AdminPosts";
+import AdminRoles from "./pages/admin/AdminRoles";
+import AdminTheme from "./pages/admin/AdminTheme";
+import AdminReservations from "./pages/admin/AdminReservations";
+
+const ParticleBackground = lazy(() => import("@/components/background/ParticleBackground"));
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
+      <ThemeProvider>
+      <TooltipProvider>
+        <Suspense fallback={null}>
+          <ParticleBackground />
+        </Suspense>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/studio" element={<Studio />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/board" element={<Board />} />
+            <Route path="/board/:id" element={<BoardDetail />} />
+            <Route path="/program" element={<Program />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requiredRole="editor">
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="studio" element={<AdminStudio />} />
+              <Route path="gallery" element={<AdminGallery />} />
+              <Route path="posts" element={<AdminPosts />} />
+              <Route path="roles" element={<AdminRoles />} />
+              <Route path="theme" element={<AdminTheme />} />
+              <Route path="reservations" element={<AdminReservations />} />
+            </Route>
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+      </ThemeProvider>
+    </AuthProvider>
+  </QueryClientProvider>
+);
+
+export default App;
