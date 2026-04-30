@@ -241,7 +241,7 @@ const AdminGallery = () => {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm text-muted-foreground">제목 *</label>
-                  <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="mt-1" />
+                  <Input value={form.title} onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))} className="mt-1" />
                 </div>
                 <div>
                   <label className="text-sm text-muted-foreground">이미지 *</label>
@@ -286,7 +286,7 @@ const AdminGallery = () => {
                 </div>
                 <div>
                   <label className="text-sm text-muted-foreground">카테고리</label>
-                  <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
+                  <Select value={form.category_id} onValueChange={(v) => setForm(prev => ({ ...prev, category_id: v }))}>
                     <SelectTrigger className="mt-1"><SelectValue placeholder="선택" /></SelectTrigger>
                     <SelectContent>
                       {categories?.map((cat) => (
@@ -298,26 +298,26 @@ const AdminGallery = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm text-muted-foreground">작가</label>
-                    <Input value={form.artist} onChange={(e) => setForm({ ...form, artist: e.target.value })} className="mt-1" />
+                    <Input value={form.artist} onChange={(e) => setForm(prev => ({ ...prev, artist: e.target.value }))} className="mt-1" />
                   </div>
                   <div>
                     <label className="text-sm text-muted-foreground">연도</label>
-                    <Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} className="mt-1" />
+                    <Input value={form.year} onChange={(e) => setForm(prev => ({ ...prev, year: e.target.value }))} className="mt-1" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm text-muted-foreground">재료</label>
-                    <Input value={form.medium} onChange={(e) => setForm({ ...form, medium: e.target.value })} className="mt-1" />
+                    <Input value={form.medium} onChange={(e) => setForm(prev => ({ ...prev, medium: e.target.value }))} className="mt-1" />
                   </div>
                   <div>
                     <label className="text-sm text-muted-foreground">크기</label>
-                    <Input value={form.dimensions} onChange={(e) => setForm({ ...form, dimensions: e.target.value })} className="mt-1" />
+                    <Input value={form.dimensions} onChange={(e) => setForm(prev => ({ ...prev, dimensions: e.target.value }))} className="mt-1" />
                   </div>
                 </div>
                 <div>
                   <label className="text-sm text-muted-foreground">설명</label>
-                  <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1" />
+                  <Textarea value={form.description} onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))} className="mt-1" />
                 </div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => { setArtworkDialogOpen(false); resetForm(); }}>취소</Button>
