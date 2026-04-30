@@ -6,7 +6,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-12 md:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <h3 className="font-serif text-lg font-semibold tracking-wider">연 스튜디오</h3>
+            <h3 className="font-serif text-lg font-semibold tracking-wider">H&O</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               예술과 공예의 아름다움을 담은 스튜디오
             </p>
@@ -29,7 +29,7 @@ const Footer = () => {
           </div>
         </div>
         <div className="mt-10 border-t border-border/50 pt-6 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} 연 스튜디오. All rights reserved.
+          © {new Date().getFullYear()} H&O. All rights reserved.
         </div>
       </div>
     </footer>
