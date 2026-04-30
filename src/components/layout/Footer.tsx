@@ -29,7 +29,7 @@ const Footer = () => {
           </div>
         </div>
         <div className="mt-10 border-t border-border/50 pt-6 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} H&O. All rights reserved.
+          © 2026 H&O. All rights reserved.
         </div>
       </div>
     </footer>
