@@ -39,7 +39,7 @@ const Auth = () => {
         if (error) throw error;
         toast({
           title: "회원가입 완료",
-          description: "이메일을 확인하여 계정을 인증해주세요.",
+          description: "이메일 인증 후, 관리자의 승인이 완료되면 게시판 작성 권한이 부여됩니다.",
         });
       }
     } catch (error) {
