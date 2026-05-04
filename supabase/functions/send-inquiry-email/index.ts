@@ -35,6 +35,8 @@ serve(async (req) => {
     const safeHtml = (str: string) =>
       str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+    const safeSubject = String(subject).replace(/[\r\n]/g, " ").slice(0, 150);
+
     const htmlBody = `
       <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
         <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">💬 새 체험 문의가 접수되었습니다</h2>
@@ -57,7 +59,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         to: ADMIN_EMAIL,
-        subject: `[연 스튜디오 문의] ${subject}`,
+        subject: `[연 스튜디오 문의] ${safeSubject}`,
         html: htmlBody,
         purpose: "transactional",
       }),
