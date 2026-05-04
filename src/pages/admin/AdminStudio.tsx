@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { Save, Upload } from "lucide-react";
+import { studioSectionSchema } from "@/lib/validations/admin";
 interface StudioSection {
   id: string;
   section_key: string;
@@ -33,6 +34,14 @@ const AdminStudio = () => {
 
   const updateSection = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<StudioSection> }) => {
+      const parsed = studioSectionSchema.safeParse({
+        title: updates.title ?? "",
+        content: updates.content ?? "",
+        image_url: updates.image_url ?? "",
+      });
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? "입력값을 확인해주세요");
+      }
       const { error } = await supabase
         .from("studio_content")
         .update({ title: updates.title, content: updates.content, image_url: updates.image_url })
@@ -44,8 +53,8 @@ const AdminStudio = () => {
       queryClient.invalidateQueries({ queryKey: ["studio-content"] });
       toast({ title: "저장되었습니다" });
     },
-    onError: () => {
-      toast({ title: "저장에 실패했습니다", variant: "destructive" });
+    onError: (err: Error) => {
+      toast({ title: err.message || "저장에 실패했습니다", variant: "destructive" });
     },
   });
 
@@ -89,7 +98,12 @@ const AdminStudio = () => {
   const handleSave = (section: StudioSection) => {
     const updates = edits[section.id];
     if (!updates) return;
-    updateSection.mutate({ id: section.id, updates });
+    const merged: Partial<StudioSection> = {
+      title: updates.title ?? section.title,
+      content: updates.content ?? section.content,
+      image_url: updates.image_url ?? section.image_url,
+    };
+    updateSection.mutate({ id: section.id, updates: merged });
     setEdits((prev) => {
       const next = { ...prev };
       delete next[section.id];

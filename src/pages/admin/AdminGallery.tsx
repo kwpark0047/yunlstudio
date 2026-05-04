@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon } from "lucide-react";
+import { artworkSchema, categorySchema } from "@/lib/validations/admin";
 
 const AdminGallery = () => {
   const queryClient = useQueryClient();
@@ -61,6 +62,11 @@ const AdminGallery = () => {
 
   const upsertArtwork = useMutation({
     mutationFn: async () => {
+      const parsed = artworkSchema.safeParse(form);
+      if (!parsed.success) {
+        const firstError = parsed.error.issues[0]?.message ?? "입력값을 확인해주세요";
+        throw new Error(firstError);
+      }
       const payload = {
         title: form.title,
         artist: form.artist || null,
@@ -86,8 +92,8 @@ const AdminGallery = () => {
       resetForm();
       toast({ title: editingArtwork ? "수정되었습니다" : "추가되었습니다" });
     },
-    onError: () => {
-      toast({ title: "작업에 실패했습니다", variant: "destructive" });
+    onError: (err: Error) => {
+      toast({ title: err.message || "작업에 실패했습니다", variant: "destructive" });
     },
   });
 
@@ -104,6 +110,10 @@ const AdminGallery = () => {
 
   const addCategory = useMutation({
     mutationFn: async () => {
+      const parsed = categorySchema.safeParse({ name: newCategory });
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? "카테고리 이름을 확인해주세요");
+      }
       const { error } = await supabase.from("gallery_categories").insert({ name: newCategory });
       if (error) throw error;
     },
@@ -112,6 +122,9 @@ const AdminGallery = () => {
       setCategoryDialogOpen(false);
       setNewCategory("");
       toast({ title: "카테고리가 추가되었습니다" });
+    },
+    onError: (err: Error) => {
+      toast({ title: err.message || "추가에 실패했습니다", variant: "destructive" });
     },
   });
 
