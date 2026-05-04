@@ -19,7 +19,7 @@ const BoardDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isEditor } = useAuth();
   const [comment, setComment] = useState("");
   const [commentError, setCommentError] = useState<string>();
   const [editing, setEditing] = useState(false);
@@ -296,7 +296,7 @@ const BoardDetail = () => {
                     ))}
                   </div>
 
-                  {user ? (
+                  {user && isEditor ? (
                     <div className="mt-6">
                       <Textarea
                         value={comment}
@@ -317,6 +317,10 @@ const BoardDetail = () => {
                         </Button>
                       </div>
                     </div>
+                  ) : user ? (
+                    <p className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-center text-sm text-amber-700 dark:text-amber-400">
+                      관리자의 승인 후 댓글을 작성하실 수 있습니다.
+                    </p>
                   ) : (
                     <p className="mt-6 text-center text-sm text-muted-foreground">
                       댓글을 작성하려면{" "}
