@@ -34,16 +34,19 @@ serve(async (req) => {
       );
     }
 
+    const safeHtml = (str: string) =>
+      String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
     const htmlBody = `
       <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
         <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">🎨 새 체험 예약이 접수되었습니다</h2>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333;">
-          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">이름</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${name}</td></tr>
-          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">연락처</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${phone}</td></tr>
-          ${email ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">이메일</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${email}</td></tr>` : ""}
-          ${preferred_date ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">희망 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${preferred_date}</td></tr>` : ""}
-          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">작품 크기</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${artwork_size}</td></tr>
-          ${message ? `<tr><td style="padding: 10px 0; font-weight: 600; vertical-align: top;">요청사항</td><td style="padding: 10px 0;">${message}</td></tr>` : ""}
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">이름</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(name)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">연락처</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(phone)}</td></tr>
+          ${email ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">이메일</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(email)}</td></tr>` : ""}
+          ${preferred_date ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">희망 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(preferred_date)}</td></tr>` : ""}
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">작품 크기</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(artwork_size)}</td></tr>
+          ${message ? `<tr><td style="padding: 10px 0; font-weight: 600; vertical-align: top;">요청사항</td><td style="padding: 10px 0; white-space: pre-wrap;">${safeHtml(message)}</td></tr>` : ""}
         </table>
         <p style="margin-top: 24px; font-size: 12px; color: #999;">연 스튜디오 예약 시스템에서 자동 발송된 메일입니다.</p>
       </div>
@@ -57,7 +60,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         to: ADMIN_EMAIL,
-        subject: `[연 스튜디오] 새 체험 예약 - ${name}`,
+        subject: `[연 스튜디오] 새 체험 예약 - ${String(name).replace(/[\r\n]/g, " ").slice(0, 80)}`,
         html: htmlBody,
         purpose: "transactional",
       }),
