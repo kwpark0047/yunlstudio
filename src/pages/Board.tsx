@@ -37,9 +37,11 @@ const Board = () => {
   const [form, setForm] = useState({ title: "", content: "" });
   const [formErrors, setFormErrors] = useState<{ title?: string; content?: string }>({});
   const queryClient = useQueryClient();
-  const { user, isAdmin } = useAuth();
+  const { user, isEditor } = useAuth();
 
-  const canWrite = !!user; // 모든 로그인 사용자 글쓰기 가능
+  // 관리자 승인을 받은 회원(editor 또는 admin)만 글쓰기 가능
+  const canWrite = !!user && isEditor;
+  const isPending = !!user && !isEditor;
 
   const { data: totalCount } = useQuery({
     queryKey: ["posts-count"],
@@ -179,6 +181,11 @@ const Board = () => {
                     </div>
                   </DialogContent>
                 </Dialog>
+              ) : isPending ? (
+                <Button size="sm" variant="outline" disabled className="gap-1.5">
+                  <Plus className="h-4 w-4" />
+                  관리자 승인 대기 중
+                </Button>
               ) : (
                 <Link to="/auth">
                   <Button size="sm" variant="outline" className="gap-1.5">
@@ -189,6 +196,11 @@ const Board = () => {
               )}
             </motion.div>
 
+            {isPending && (
+              <div className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
+                회원가입이 완료되었습니다. 관리자의 승인 후 게시글과 댓글을 작성하실 수 있습니다.
+              </div>
+            )}
 
             <div className="mt-10">
               {isLoading ? (
