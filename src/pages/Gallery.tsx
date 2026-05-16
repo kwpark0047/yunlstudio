@@ -139,21 +139,21 @@ const Gallery = () => {
                     onClick={() => setSelectedArtwork(artwork)}
                   >
                     <div className="aspect-square overflow-hidden rounded-sm bg-warm/40 transition-all group-hover:shadow-lg">
+                      <div className="relative h-full w-full">
                       <img
                         src={artwork.image_url}
                         alt={artwork.title}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
+                        {artwork.is_sold_out && (
+                          <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
+                            Sold Out
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="mt-3 text-sm font-medium flex items-center gap-2">
-                      {artwork.title}
-                      {artwork.is_sold_out && (
-                        <span className="rounded-sm bg-destructive px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-destructive-foreground">
-                          Sold Out
-                        </span>
-                      )}
-                    </p>
+                    <p className="mt-3 text-sm font-medium">{artwork.title}</p>
                     {artwork.medium && (
                       <p className="text-xs text-muted-foreground">{artwork.medium}</p>
                     )}
@@ -219,12 +219,17 @@ const Gallery = () => {
               )}
 
               {/* Image */}
-              <div className="flex-1 overflow-hidden rounded-sm">
+              <div className="relative flex-1 overflow-hidden rounded-sm">
                 <img
                   src={selectedArtwork.image_url}
                   alt={selectedArtwork.title}
                   className="h-full max-h-[60vh] w-full object-contain md:max-h-[80vh]"
                 />
+                {selectedArtwork.is_sold_out && (
+                  <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
+                    Sold Out
+                  </span>
+                )}
               </div>
 
               {/* Info */}
