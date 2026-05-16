@@ -23,6 +23,7 @@ interface Artwork {
   sort_order: number;
   created_at: string;
   updated_at: string;
+  is_sold_out?: boolean;
 }
 
 interface Category {
@@ -145,7 +146,14 @@ const Gallery = () => {
                         loading="lazy"
                       />
                     </div>
-                    <p className="mt-3 text-sm font-medium">{artwork.title}</p>
+                    <p className="mt-3 text-sm font-medium flex items-center gap-2">
+                      {artwork.title}
+                      {artwork.is_sold_out && (
+                        <span className="rounded-sm bg-destructive px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-destructive-foreground">
+                          Sold Out
+                        </span>
+                      )}
+                    </p>
                     {artwork.medium && (
                       <p className="text-xs text-muted-foreground">{artwork.medium}</p>
                     )}
