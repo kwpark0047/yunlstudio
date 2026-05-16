@@ -9,6 +9,7 @@ export const artworkSchema = z.object({
   medium: z.string().trim().max(100, "재료는 100자 이내로 입력해주세요").optional().or(z.literal("")),
   dimensions: z.string().trim().max(100, "크기는 100자 이내로 입력해주세요").optional().or(z.literal("")),
   year: z.string().trim().max(20, "연도는 20자 이내로 입력해주세요").optional().or(z.literal("")),
+  is_sold_out: z.boolean().optional(),
 });
 
 export const categorySchema = z.object({
