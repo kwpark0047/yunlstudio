@@ -38,7 +38,12 @@ const inquirySchema = z.object({
     .email("올바른 이메일을 입력해주세요")
     .max(255)
     .or(z.literal("")),
-  subject: z.string().trim().min(1, "제목을 입력해주세요").max(100),
+  subject: z
+    .string()
+    .trim()
+    .min(1, "제목을 입력해주세요")
+    .max(150, "제목은 150자 이내로 입력해주세요")
+    .refine((v) => !/[\r\n]/.test(v), "제목에 줄바꿈을 사용할 수 없습니다"),
   message: z.string().trim().min(1, "문의 내용을 입력해주세요").max(2000),
 });
 
