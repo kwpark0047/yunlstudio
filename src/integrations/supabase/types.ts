@@ -59,6 +59,7 @@ export type Database = {
           id: string
           image_url: string
           is_featured: boolean
+          is_sold_out: boolean
           medium: string | null
           sort_order: number
           title: string
@@ -74,6 +75,7 @@ export type Database = {
           id?: string
           image_url: string
           is_featured?: boolean
+          is_sold_out?: boolean
           medium?: string | null
           sort_order?: number
           title: string
@@ -89,6 +91,7 @@ export type Database = {
           id?: string
           image_url?: string
           is_featured?: boolean
+          is_sold_out?: boolean
           medium?: string | null
           sort_order?: number
           title?: string

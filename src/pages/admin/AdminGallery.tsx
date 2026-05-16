@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon } from "lucide-react";
 import { artworkSchema, categorySchema } from "@/lib/validations/admin";
+import { Switch } from "@/components/ui/switch";
 
 const AdminGallery = () => {
   const queryClient = useQueryClient();
@@ -40,6 +41,7 @@ const AdminGallery = () => {
     medium: "",
     dimensions: "",
     year: "",
+    is_sold_out: false,
   });
 
   const { data: categories } = useQuery({
@@ -76,6 +78,7 @@ const AdminGallery = () => {
         medium: form.medium || null,
         dimensions: form.dimensions || null,
         year: form.year || null,
+        is_sold_out: form.is_sold_out,
       };
       if (editingArtwork) {
         const { error } = await supabase.from("gallery_artworks").update(payload).eq("id", editingArtwork.id);
@@ -140,7 +143,7 @@ const AdminGallery = () => {
   });
 
   const resetForm = () => {
-    setForm({ title: "", artist: "", description: "", image_url: "", category_id: "", medium: "", dimensions: "", year: "" });
+    setForm({ title: "", artist: "", description: "", image_url: "", category_id: "", medium: "", dimensions: "", year: "", is_sold_out: false });
     setEditingArtwork(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -178,7 +181,7 @@ const AdminGallery = () => {
     setUploading(false);
   };
 
-  const openEdit = (artwork: { id: string; title: string; artist?: string; description?: string; image_url: string; category_id?: string; medium?: string; dimensions?: string; year?: string }) => {
+  const openEdit = (artwork: { id: string; title: string; artist?: string; description?: string; image_url: string; category_id?: string; medium?: string; dimensions?: string; year?: string; is_sold_out?: boolean }) => {
     setEditingArtwork(artwork);
     setForm({
       title: artwork.title,
@@ -189,6 +192,7 @@ const AdminGallery = () => {
       medium: artwork.medium || "",
       dimensions: artwork.dimensions || "",
       year: artwork.year || "",
+      is_sold_out: !!artwork.is_sold_out,
     });
     setArtworkDialogOpen(true);
   };
@@ -332,6 +336,16 @@ const AdminGallery = () => {
                   <label className="text-sm text-muted-foreground">설명</label>
                   <Textarea value={form.description} onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))} className="mt-1" />
                 </div>
+                <div className="flex items-center justify-between rounded-md border border-border/60 p-3">
+                  <div>
+                    <p className="text-sm font-medium">Sold Out 표시</p>
+                    <p className="text-xs text-muted-foreground">활성화하면 갤러리에 품절 배지가 표시됩니다</p>
+                  </div>
+                  <Switch
+                    checked={form.is_sold_out}
+                    onCheckedChange={(checked) => setForm(prev => ({ ...prev, is_sold_out: checked }))}
+                  />
+                </div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => { setArtworkDialogOpen(false); resetForm(); }}>취소</Button>
                   <Button onClick={() => upsertArtwork.mutate()} disabled={!form.title || !form.image_url || upsertArtwork.isPending}>
@@ -353,12 +367,17 @@ const AdminGallery = () => {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {artworks.map((artwork) => (
               <div key={artwork.id} className="group overflow-hidden rounded-lg border border-border/60">
-                <div className="aspect-square overflow-hidden bg-warm/30">
+                <div className="relative aspect-square overflow-hidden bg-warm/30">
                   <img
                     src={artwork.image_url}
                     alt={artwork.title}
                     className="h-full w-full object-cover"
                   />
+                  {(artwork as { is_sold_out?: boolean }).is_sold_out && (
+                    <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
+                      Sold Out
+                    </span>
+                  )}
                 </div>
                 <div className="p-3">
                   <p className="text-sm font-medium truncate">{artwork.title}</p>

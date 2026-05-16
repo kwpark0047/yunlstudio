@@ -1,0 +1,1 @@
+ALTER TABLE public.gallery_artworks ADD COLUMN IF NOT EXISTS is_sold_out boolean NOT NULL DEFAULT false;
