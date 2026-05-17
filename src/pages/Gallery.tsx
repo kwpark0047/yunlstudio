@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PurchaseInquiryForm from "@/components/gallery/PurchaseInquiryForm";
+import soldOutStamp from "@/assets/sold-out-stamp.png";
 
 interface Artwork {
   id: string;
@@ -147,9 +148,11 @@ const Gallery = () => {
                         loading="lazy"
                       />
                         {artwork.is_sold_out && (
-                          <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
-                            Sold Out
-                          </span>
+                          <img
+                            src={soldOutStamp}
+                            alt="Sold Out"
+                            className="pointer-events-none absolute left-1/2 top-1/2 w-2/3 max-w-[180px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-md"
+                          />
                         )}
                       </div>
                     </div>
@@ -226,9 +229,11 @@ const Gallery = () => {
                   className="h-full max-h-[60vh] w-full object-contain md:max-h-[80vh]"
                 />
                 {selectedArtwork.is_sold_out && (
-                  <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
-                    Sold Out
-                  </span>
+                  <img
+                    src={soldOutStamp}
+                    alt="Sold Out"
+                    className="pointer-events-none absolute left-1/2 top-1/2 w-1/2 max-w-[280px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-lg"
+                  />
                 )}
               </div>
 

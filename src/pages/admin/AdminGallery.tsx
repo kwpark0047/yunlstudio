@@ -22,6 +22,7 @@ import {
 import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon } from "lucide-react";
 import { artworkSchema, categorySchema } from "@/lib/validations/admin";
 import { Switch } from "@/components/ui/switch";
+import soldOutStamp from "@/assets/sold-out-stamp.png";
 
 const AdminGallery = () => {
   const queryClient = useQueryClient();
@@ -374,9 +375,11 @@ const AdminGallery = () => {
                     className="h-full w-full object-cover"
                   />
                   {(artwork as { is_sold_out?: boolean }).is_sold_out && (
-                    <span className="absolute left-2 top-2 rounded-sm bg-destructive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive-foreground">
-                      Sold Out
-                    </span>
+                    <img
+                      src={soldOutStamp}
+                      alt="Sold Out"
+                      className="pointer-events-none absolute left-1/2 top-1/2 w-2/3 max-w-[160px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-md"
+                    />
                   )}
                 </div>
                 <div className="p-3">
