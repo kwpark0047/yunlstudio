@@ -274,6 +274,13 @@ const AdminGallery = () => {
                     {form.image_url ? (
                       <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-muted">
                         <img src={form.image_url} alt="미리보기" className="h-full w-full object-cover" />
+                        {form.is_sold_out && (
+                          <img
+                            src={soldOutStamp}
+                            alt="Sold Out"
+                            className="pointer-events-none absolute left-1/2 top-1/2 w-1/2 max-w-[200px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-md"
+                          />
+                        )}
                         <Button
                           type="button"
                           variant="secondary"
