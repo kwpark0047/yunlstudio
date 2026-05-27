@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 import { Palette, Package, DollarSign, GraduationCap } from "lucide-react";
 import ReservationForm from "@/components/program/ReservationForm";
 import InquiryForm from "@/components/program/InquiryForm";

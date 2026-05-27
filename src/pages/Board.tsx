@@ -9,6 +9,7 @@ import { postSchema } from "@/lib/validations/board";
 import { sanitizeText } from "@/lib/sanitize";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -111,6 +112,13 @@ const Board = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Helmet>
+        <title>게시판 — H&O 연 스튜디오</title>
+        <meta name="description" content="H&O 연 스튜디오의 공지사항과 새로운 소식을 확인하세요." />
+        <link rel="canonical" href="https://yunlstudio.lovable.app/board" />
+        <meta property="og:url" content="https://yunlstudio.lovable.app/board" />
+        <meta property="og:title" content="게시판 — H&O 연 스튜디오" />
+      </Helmet>
       <Navbar />
       <main className="flex-1">
         <section className="py-16 md:py-24">
