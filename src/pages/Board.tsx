@@ -9,6 +9,7 @@ import { postSchema } from "@/lib/validations/board";
 import { sanitizeText } from "@/lib/sanitize";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -111,6 +112,13 @@ const Board = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Helmet>
+        <title>게시판 — H&O 연 스튜디오</title>
+        <meta name="description" content="H&O 연 스튜디오의 공지사항과 새로운 소식을 확인하세요." />
+        <link rel="canonical" href="https://yunlstudio.lovable.app/board" />
+        <meta property="og:url" content="https://yunlstudio.lovable.app/board" />
+        <meta property="og:title" content="게시판 — H&O 연 스튜디오" />
+      </Helmet>
       <Navbar />
       <main className="flex-1">
         <section className="py-16 md:py-24">
@@ -223,9 +231,9 @@ const Board = () => {
                         className="group flex items-start justify-between gap-4 py-5 transition-colors hover:bg-card/50 -mx-4 px-4 rounded-md"
                       >
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-serif text-base font-medium transition-colors group-hover:text-primary md:text-lg truncate">
+                         <h2 className="font-serif text-base font-medium transition-colors group-hover:text-primary md:text-lg truncate">
                             {sanitizeText(post.title)}
-                          </h3>
+                         </h2>
                           <div className="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                             <span>{post.author_name}</span>
                             <span>{formatDate(post.created_at)}</span>

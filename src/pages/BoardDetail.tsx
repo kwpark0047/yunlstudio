@@ -9,6 +9,7 @@ import { postSchema, commentSchema } from "@/lib/validations/board";
 import { sanitizeText } from "@/lib/sanitize";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -157,6 +158,23 @@ const BoardDetail = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {post && (
+        <Helmet>
+          <title>{`${post.title} — H&O 연 스튜디오 게시판`}</title>
+          <meta name="description" content={sanitizeText(post.content).slice(0, 155)} />
+          <link rel="canonical" href={`https://yunlstudio.lovable.app/board/${post.id}`} />
+          <meta property="og:type" content="article" />
+          <meta property="og:title" content={post.title} />
+          <meta property="og:url" content={`https://yunlstudio.lovable.app/board/${post.id}`} />
+          <script type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: post.title,
+            datePublished: post.created_at,
+            author: { "@type": "Person", name: post.author_name },
+          })}</script>
+        </Helmet>
+      )}
       <Navbar />
       <main className="flex-1">
         <section className="py-16 md:py-24">
@@ -200,6 +218,7 @@ const BoardDetail = () => {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="게시글 수정"
                           onClick={() => {
                             setEditForm({ title: post.title, content: post.content });
                             setEditing(true);
@@ -212,6 +231,7 @@ const BoardDetail = () => {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="게시글 삭제"
                         onClick={() => {
                           if (window.confirm("정말 삭제하시겠습니까?")) deletePost.mutate();
                         }}

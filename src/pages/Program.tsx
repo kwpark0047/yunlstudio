@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 import { Palette, Package, DollarSign, GraduationCap } from "lucide-react";
 import ReservationForm from "@/components/program/ReservationForm";
 import InquiryForm from "@/components/program/InquiryForm";
@@ -60,6 +61,13 @@ const Program = () => {
       ];
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>테라코타 체험 클래스 — H&O 연 스튜디오</title>
+        <meta name="description" content="연 아트 스튜디오에서 진행하는 테라코타 체험 클래스 안내와 예약 문의. 흙을 빚어 나만의 작품을 만들어 보세요." />
+        <link rel="canonical" href="https://yunlstudio.lovable.app/program" />
+        <meta property="og:url" content="https://yunlstudio.lovable.app/program" />
+        <meta property="og:title" content="테라코타 체험 클래스 — H&O 연 스튜디오" />
+      </Helmet>
       <Navbar />
 
       {/* Hero */}

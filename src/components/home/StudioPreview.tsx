@@ -33,7 +33,7 @@ const StudioPreview = () => {
             {section?.image_url ? (
               <img
                 src={section.image_url}
-                alt={section.title || "Studio"}
+                alt={`${section.title || "연 스튜디오 작업 공간"} 사진`}
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
