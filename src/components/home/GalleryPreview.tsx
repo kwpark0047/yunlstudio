@@ -65,6 +65,7 @@ const GalleryPreview = () => {
                 <button
                   onClick={() => scroll("left")}
                   disabled={!canScrollLeft}
+                  aria-label="이전 작품으로 이동"
                   className="rounded-full border border-border p-1.5 transition-colors hover:bg-accent disabled:opacity-30"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -72,6 +73,7 @@ const GalleryPreview = () => {
                 <button
                   onClick={() => scroll("right")}
                   disabled={!canScrollRight}
+                  aria-label="다음 작품으로 이동"
                   className="rounded-full border border-border p-1.5 transition-colors hover:bg-accent disabled:opacity-30"
                 >
                   <ChevronRight className="h-4 w-4" />

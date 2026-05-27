@@ -223,9 +223,9 @@ const Board = () => {
                         className="group flex items-start justify-between gap-4 py-5 transition-colors hover:bg-card/50 -mx-4 px-4 rounded-md"
                       >
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-serif text-base font-medium transition-colors group-hover:text-primary md:text-lg truncate">
+                         <h2 className="font-serif text-base font-medium transition-colors group-hover:text-primary md:text-lg truncate">
                             {sanitizeText(post.title)}
-                          </h3>
+                         </h2>
                           <div className="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                             <span>{post.author_name}</span>
                             <span>{formatDate(post.created_at)}</span>

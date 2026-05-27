@@ -200,6 +200,7 @@ const BoardDetail = () => {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="게시글 수정"
                           onClick={() => {
                             setEditForm({ title: post.title, content: post.content });
                             setEditing(true);
@@ -212,6 +213,7 @@ const BoardDetail = () => {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="게시글 삭제"
                         onClick={() => {
                           if (window.confirm("정말 삭제하시겠습니까?")) deletePost.mutate();
                         }}

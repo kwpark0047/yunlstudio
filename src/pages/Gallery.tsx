@@ -6,6 +6,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
+import { Helmet } from "react-helmet-async";
 import { Badge } from "@/components/ui/badge";
 import PurchaseInquiryForm from "@/components/gallery/PurchaseInquiryForm";
 import soldOutStamp from "@/assets/sold-out-stamp.png";
@@ -77,6 +78,13 @@ const Gallery = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Helmet>
+        <title>갤러리 — H&O 연 스튜디오</title>
+        <meta name="description" content="H&O 연 스튜디오의 도예와 테라코타 작품 컬렉션을 살펴보고 구매 문의를 남길 수 있습니다." />
+        <link rel="canonical" href="https://yunlstudio.lovable.app/gallery" />
+        <meta property="og:url" content="https://yunlstudio.lovable.app/gallery" />
+        <meta property="og:title" content="갤러리 — H&O 연 스튜디오" />
+      </Helmet>
       <Navbar />
       <main className="flex-1">
         {/* Hero */}
@@ -198,6 +206,7 @@ const Gallery = () => {
               {/* Close */}
               <button
                 onClick={() => setSelectedArtwork(null)}
+                aria-label="작품 보기 닫기"
                 className="absolute -top-12 right-0 text-muted-foreground hover:text-foreground transition-colors md:top-0 md:-right-12"
               >
                 <X className="h-6 w-6" />
@@ -207,6 +216,7 @@ const Gallery = () => {
               {currentIndex > 0 && (
                 <button
                   onClick={() => navigate(-1)}
+                  aria-label="이전 작품 보기"
                   className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-md hover:bg-background transition-colors md:-left-14"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -215,6 +225,7 @@ const Gallery = () => {
               {filtered && currentIndex < filtered.length - 1 && (
                 <button
                   onClick={() => navigate(1)}
+                  aria-label="다음 작품 보기"
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-md hover:bg-background transition-colors md:-right-14"
                 >
                   <ChevronRight className="h-5 w-5" />

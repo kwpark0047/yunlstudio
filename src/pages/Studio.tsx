@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { Helmet } from "react-helmet-async";
 
 const Studio = () => {
   const { data: sections, isLoading } = useQuery({
@@ -25,6 +26,13 @@ const Studio = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Helmet>
+        <title>스튜디오 소개 — H&O 연 스튜디오</title>
+        <meta name="description" content="H&O 연 스튜디오의 공예 철학, 대표 아티스트, 작업 공간을 소개합니다." />
+        <link rel="canonical" href="https://yunlstudio.lovable.app/studio" />
+        <meta property="og:url" content="https://yunlstudio.lovable.app/studio" />
+        <meta property="og:title" content="스튜디오 소개 — H&O 연 스튜디오" />
+      </Helmet>
       <Navbar />
       <main className="flex-1">
         {/* Hero */}
@@ -88,10 +96,10 @@ const Studio = () => {
                       transition={{ duration: 0.7 }}
                       className="aspect-[3/4] overflow-hidden rounded-sm bg-warm/50"
                     >
-                      {artist.image_url ? (
+                       {artist.image_url ? (
                         <img
                           src={artist.image_url}
-                          alt={artist.title || "아티스트"}
+                          alt={`${artist.title || "대표 아티스트"} 프로필 사진`}
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -150,10 +158,10 @@ const Studio = () => {
                       transition={{ duration: 0.7, delay: 0.15 }}
                       className="order-1 aspect-[4/3] overflow-hidden rounded-sm bg-warm/50 md:order-2"
                     >
-                      {space.image_url ? (
+                       {space.image_url ? (
                         <img
                           src={space.image_url}
-                          alt={space.title || "공간"}
+                          alt={`${space.title || "스튜디오 작업 공간"} 전경`}
                           className="h-full w-full object-cover"
                         />
                       ) : (
