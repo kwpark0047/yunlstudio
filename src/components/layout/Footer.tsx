@@ -25,6 +25,17 @@ const Footer = () => {
               <li>문의전화: 02-3285-5306</li>
               <li>yunlstudio73@gmail.com</li>
               <li><li>서울특별시 관악구 낙성대로 3길 17-6 하이빌</li></li>
+              <li>
+                블로그:{" "}
+                <a
+                  href="https://blog.naver.com/sinin_"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors underline"
+                >
+                  https://blog.naver.com/sinin_
+                </a>
+              </li>
             </ul>
           </div>
         </div>
