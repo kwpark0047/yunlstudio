@@ -7,6 +7,7 @@ import {
   Home,
   Palette,
   CalendarCheck,
+  Megaphone,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -27,6 +28,7 @@ const menuItems = [
   { title: "스튜디오 편집", url: "/admin/studio", icon: FileText },
   { title: "갤러리 관리", url: "/admin/gallery", icon: Image },
   { title: "게시판 관리", url: "/admin/posts", icon: Newspaper },
+  { title: "공지 배너 관리", url: "/admin/announcements", icon: Megaphone },
   { title: "예약/문의 관리", url: "/admin/reservations", icon: CalendarCheck },
 ];
 

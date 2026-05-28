@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          background_color: string
+          created_at: string
+          id: string
+          is_active: boolean
+          link_url: string | null
+          message: string
+          sort_order: number
+          text_color: string
+          updated_at: string
+        }
+        Insert: {
+          background_color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          link_url?: string | null
+          message: string
+          sort_order?: number
+          text_color?: string
+          updated_at?: string
+        }
+        Update: {
+          background_color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          link_url?: string | null
+          message?: string
+          sort_order?: number
+          text_color?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           author_id: string

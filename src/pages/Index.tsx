@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AnnouncementBanner from "@/components/layout/AnnouncementBanner";
 import { Helmet } from "react-helmet-async";
 import HeroSection from "@/components/home/HeroSection";
 import StudioPreview from "@/components/home/StudioPreview";
@@ -25,6 +26,7 @@ const Index = () => {
         <link rel="canonical" href="https://yunlstudio.lovable.app/" />
         <meta property="og:url" content="https://yunlstudio.lovable.app/" />
       </Helmet>
+      <AnnouncementBanner />
       <Navbar />
       <main className="flex-1">
         {layout.sections.map((key) => {
