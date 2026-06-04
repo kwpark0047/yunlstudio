@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Studio from "./pages/Studio";
 import Gallery from "./pages/Gallery";
+import ArtworkDetail from "./pages/ArtworkDetail";
 import Board from "./pages/Board";
 import BoardDetail from "./pages/BoardDetail";
 import Program from "./pages/Program";
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/gallery/:id" element={<ArtworkDetail />} />
             <Route path="/board" element={<Board />} />
             <Route path="/board/:id" element={<BoardDetail />} />
             <Route path="/program" element={<Program />} />

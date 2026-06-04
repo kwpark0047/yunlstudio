@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -289,6 +290,12 @@ const Gallery = () => {
                   artworkDimensions={selectedArtwork.dimensions}
                   artworkMedium={selectedArtwork.medium}
                 />
+                <Button asChild variant="outline" size="sm" className="mt-2 w-full gap-2">
+                  <Link to={`/gallery/${selectedArtwork.id}`}>
+                    <ExternalLink className="h-4 w-4" />
+                    자세히 보기
+                  </Link>
+                </Button>
               </div>
             </motion.div>
           </motion.div>
