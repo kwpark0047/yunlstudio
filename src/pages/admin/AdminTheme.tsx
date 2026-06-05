@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useTheme, ThemeSettings, ThemeColors, HomepageLayout } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,8 +7,28 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus } from "lucide-react";
+import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus, Palette, Trash2, Bookmark } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const FONT_OPTIONS = [
   "Noto Serif KR",
@@ -86,6 +106,7 @@ function hexToHsl(hex: string): string {
 
 const AdminTheme = () => {
   const { theme, setTheme, saveTheme, layout, setLayout, saveLayout, isDark } = useTheme();
+  const { user, isAdmin } = useAuth();
   const [saving, setSaving] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -94,6 +115,93 @@ const AdminTheme = () => {
   const [prevPalette, setPrevPalette] = useState<ThemeColors | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string>("");
+
+  // Theme presets
+  type Preset = {
+    id: string;
+    name: string;
+    description: string | null;
+    colors: ThemeColors;
+    fonts: { heading: string; body: string };
+    created_at: string;
+  };
+  const [presets, setPresets] = useState<Preset[]>([]);
+  const [presetsLoading, setPresetsLoading] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [presetName, setPresetName] = useState("");
+  const [presetDesc, setPresetDesc] = useState("");
+  const [savingPreset, setSavingPreset] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Preset | null>(null);
+
+  const loadPresets = useCallback(async () => {
+    setPresetsLoading(true);
+    const { data, error } = await supabase
+      .from("theme_presets")
+      .select("id,name,description,colors,fonts,created_at")
+      .order("created_at", { ascending: false });
+    if (!error && data) {
+      setPresets(data as unknown as Preset[]);
+    }
+    setPresetsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadPresets();
+  }, [loadPresets]);
+
+  const handleSavePreset = async () => {
+    const name = presetName.trim();
+    if (!name) {
+      toast({ title: "이름을 입력하세요", variant: "destructive" });
+      return;
+    }
+    setSavingPreset(true);
+    try {
+      const { error } = await supabase.from("theme_presets").insert({
+        name,
+        description: presetDesc.trim() || null,
+        colors: theme.colors as unknown as Record<string, unknown>,
+        fonts: theme.fonts as unknown as Record<string, unknown>,
+        created_by: user?.id ?? null,
+      });
+      if (error) throw error;
+      toast({ title: "프리셋이 저장되었습니다", description: name });
+      setSaveDialogOpen(false);
+      setPresetName("");
+      setPresetDesc("");
+      loadPresets();
+    } catch (e) {
+      console.error(e);
+      toast({ title: "프리셋 저장 실패", variant: "destructive" });
+    } finally {
+      setSavingPreset(false);
+    }
+  };
+
+  const applyPreset = (p: Preset) => {
+    setPrevPalette(theme.colors);
+    setTheme({
+      ...theme,
+      colors: { ...theme.colors, ...p.colors },
+      fonts: { ...theme.fonts, ...p.fonts },
+    });
+    toast({
+      title: `"${p.name}" 적용됨`,
+      description: "저장 버튼을 눌러 사이트에 반영하세요",
+    });
+  };
+
+  const handleDeletePreset = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("theme_presets").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "프리셋이 삭제되었습니다" });
+      loadPresets();
+    }
+    setDeleteTarget(null);
+  };
 
   const MAX_SIZE_MB = 5;
   const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
@@ -379,6 +487,157 @@ const AdminTheme = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Theme Presets */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between text-lg">
+            <span className="flex items-center gap-2">
+              <Palette className="h-5 w-5 text-primary" />
+              저장된 테마 프리셋
+            </span>
+            <Button size="sm" variant="outline" onClick={() => setSaveDialogOpen(true)} className="gap-1.5">
+              <Bookmark className="h-3.5 w-3.5" /> 현재 테마 저장
+            </Button>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-4 text-sm text-muted-foreground">
+            현재 색상·폰트 조합을 이름과 함께 저장하고, 클릭 한 번으로 다시 불러올 수 있습니다.
+          </p>
+
+          {presetsLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            </div>
+          ) : presets.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 py-10 text-center">
+              <Palette className="mx-auto mb-2 h-8 w-8 text-muted-foreground/40" />
+              <p className="text-sm text-muted-foreground">아직 저장된 프리셋이 없습니다</p>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {presets.map((p) => (
+                <div
+                  key={p.id}
+                  className="group relative overflow-hidden rounded-lg border border-border/60 bg-card transition-all hover:border-primary/50 hover:shadow-md"
+                >
+                  {/* Swatch strip */}
+                  <div className="flex h-12">
+                    {(["primary", "secondary", "accent", "background", "foreground"] as const).map((k) => (
+                      <div
+                        key={k}
+                        className="flex-1"
+                        style={{ backgroundColor: p.colors?.[k] ? `hsl(${p.colors[k]})` : "transparent" }}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="space-y-2 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{p.name}</p>
+                        {p.description && (
+                          <p className="truncate text-xs text-muted-foreground">{p.description}</p>
+                        )}
+                      </div>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(p)}
+                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                          aria-label="삭제"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <span style={{ fontFamily: `'${p.fonts?.heading}', serif` }}>
+                        {p.fonts?.heading || "—"}
+                      </span>
+                      <span>/</span>
+                      <span style={{ fontFamily: `'${p.fonts?.body}', sans-serif` }}>
+                        {p.fonts?.body || "—"}
+                      </span>
+                    </div>
+                    <Button size="sm" variant="secondary" className="w-full gap-1.5" onClick={() => applyPreset(p)}>
+                      <Check className="h-3.5 w-3.5" /> 적용
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Save Preset Dialog */}
+      <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>현재 테마를 프리셋으로 저장</DialogTitle>
+            <DialogDescription>
+              지금 적용된 색상과 폰트가 함께 저장됩니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="preset-name">이름 *</Label>
+              <Input
+                id="preset-name"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                placeholder="예: 가을 따뜻한 톤"
+                maxLength={50}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="preset-desc">설명 (선택)</Label>
+              <Textarea
+                id="preset-desc"
+                value={presetDesc}
+                onChange={(e) => setPresetDesc(e.target.value)}
+                placeholder="이 테마에 대한 메모"
+                rows={2}
+                maxLength={200}
+              />
+            </div>
+            {/* Live swatch preview */}
+            <div className="flex h-8 overflow-hidden rounded-md border border-border/60">
+              {(["primary", "secondary", "accent", "background", "foreground"] as const).map((k) => (
+                <div key={k} className="flex-1" style={{ backgroundColor: `hsl(${theme.colors[k]})` }} />
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSaveDialogOpen(false)} disabled={savingPreset}>
+              취소
+            </Button>
+            <Button onClick={handleSavePreset} disabled={savingPreset}>
+              {savingPreset ? "저장 중..." : "저장"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirm */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>프리셋 삭제</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleteTarget?.name}" 프리셋을 삭제합니다. 이 작업은 되돌릴 수 없습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePreset} className="bg-destructive hover:bg-destructive/90">
+              삭제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Dark/Light Mode */}
       <Card>
