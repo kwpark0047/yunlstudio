@@ -161,8 +161,8 @@ const AdminTheme = () => {
         {
           name,
           description: presetDesc.trim() || null,
-          colors: theme.colors as unknown as Record<string, unknown>,
-          fonts: theme.fonts as unknown as Record<string, unknown>,
+          colors: theme.colors as unknown as never,
+          fonts: theme.fonts as unknown as never,
           created_by: user?.id ?? null,
         },
       ]);
