@@ -37,9 +37,14 @@ serve(async (req) => {
 
     const safeSubject = String(subject).replace(/[\r\n]/g, " ").slice(0, 150);
 
+    const isPurchase = /구매문의/.test(safeSubject);
+    const headline = isPurchase
+      ? "🛍️ 새 구매 문의가 접수되었습니다"
+      : "💬 새 문의가 접수되었습니다";
+
     const htmlBody = `
       <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
-        <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">💬 새 체험 문의가 접수되었습니다</h2>
+        <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">${headline}</h2>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333;">
           <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">이름</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(name)}</td></tr>
           <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">연락처</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(phone)}</td></tr>
