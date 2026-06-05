@@ -157,13 +157,15 @@ const AdminTheme = () => {
     }
     setSavingPreset(true);
     try {
-      const { error } = await supabase.from("theme_presets").insert({
-        name,
-        description: presetDesc.trim() || null,
-        colors: theme.colors as unknown as Record<string, unknown>,
-        fonts: theme.fonts as unknown as Record<string, unknown>,
-        created_by: user?.id ?? null,
-      });
+      const { error } = await supabase.from("theme_presets").insert([
+        {
+          name,
+          description: presetDesc.trim() || null,
+          colors: theme.colors as unknown as Record<string, unknown>,
+          fonts: theme.fonts as unknown as Record<string, unknown>,
+          created_by: user?.id ?? null,
+        },
+      ]);
       if (error) throw error;
       toast({ title: "프리셋이 저장되었습니다", description: name });
       setSaveDialogOpen(false);
