@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useTheme, ThemeSettings, ThemeColors, HomepageLayout } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye } from "lucide-react";
+import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const FONT_OPTIONS = [
@@ -89,6 +89,14 @@ const AdminTheme = () => {
   const [saving, setSaving] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [extractedPalette, setExtractedPalette] = useState<ThemeColors | null>(null);
+  const [prevPalette, setPrevPalette] = useState<ThemeColors | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<string>("");
+
+  const MAX_SIZE_MB = 5;
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
 
   const updateColor = (key: keyof ThemeColors, hex: string) => {
     setTheme({
@@ -127,44 +135,107 @@ const AdminTheme = () => {
     setLayout({ ...layout, sections });
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setAiLoading(true);
-    try {
-      // Upload image to storage
-      const filePath = `theme-analysis/${Date.now()}-${file.name}`;
-      const { error: uploadError } = await supabase.storage
-        .from("images")
-        .upload(filePath, file);
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from("images")
-        .getPublicUrl(filePath);
-
-      // Call AI edge function
-      const { data, error } = await supabase.functions.invoke("analyze-theme", {
-        body: { imageUrl: urlData.publicUrl },
-      });
-
-      if (error) throw error;
-
-      if (data?.theme) {
-        const newTheme: ThemeSettings = {
-          ...theme,
-          colors: data.theme.colors,
-        };
-        setTheme(newTheme);
-        toast({ title: "AI 테마가 생성되었습니다", description: "미리보기를 확인 후 저장하세요" });
-      }
-    } catch (err) {
-      console.error(err);
-      toast({ title: "이미지 분석에 실패했습니다", variant: "destructive" });
+  const validateFile = (file: File): string | null => {
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return "JPG, PNG, WebP 형식만 업로드 가능합니다";
     }
-    setAiLoading(false);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      return `파일 크기는 ${MAX_SIZE_MB}MB 이하여야 합니다`;
+    }
+    return null;
+  };
+
+  const processFile = useCallback(
+    async (file: File) => {
+      const err = validateFile(file);
+      if (err) {
+        toast({ title: "업로드 실패", description: err, variant: "destructive" });
+        return;
+      }
+
+      // Local preview immediately
+      const localUrl = URL.createObjectURL(file);
+      setPreviewUrl(localUrl);
+      setExtractedPalette(null);
+      setAiLoading(true);
+      setUploadProgress("이미지 업로드 중...");
+
+      let filePath: string | null = null;
+      try {
+        const ext = file.name.split(".").pop() || "jpg";
+        filePath = `theme-analysis/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("images")
+          .upload(filePath, file, { cacheControl: "3600", upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage.from("images").getPublicUrl(filePath);
+
+        setUploadProgress("AI가 색상을 분석 중입니다...");
+        const { data, error } = await supabase.functions.invoke("analyze-theme", {
+          body: { imageUrl: urlData.publicUrl },
+        });
+        if (error) throw error;
+
+        if (data?.theme?.colors) {
+          setExtractedPalette(data.theme.colors);
+          toast({
+            title: "팔레트 추출 완료",
+            description: "아래에서 미리보고 적용하세요",
+          });
+        } else {
+          throw new Error("팔레트 데이터를 받지 못했습니다");
+        }
+      } catch (e) {
+        console.error(e);
+        toast({ title: "이미지 분석에 실패했습니다", variant: "destructive" });
+      } finally {
+        // Cleanup uploaded storage file (we already have the palette)
+        if (filePath) {
+          supabase.storage.from("images").remove([filePath]).catch(() => {});
+        }
+        setAiLoading(false);
+        setUploadProgress("");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    },
+    []
+  );
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) processFile(file);
+  };
+
+  const applyExtractedPalette = () => {
+    if (!extractedPalette) return;
+    setPrevPalette(theme.colors);
+    setTheme({ ...theme, colors: { ...theme.colors, ...extractedPalette } });
+    setExtractedPalette(null);
+    setPreviewUrl(null);
+    toast({
+      title: "팔레트가 적용되었습니다",
+      description: "저장 버튼을 눌러 사이트에 반영하세요",
+    });
+  };
+
+  const discardExtracted = () => {
+    setExtractedPalette(null);
+    setPreviewUrl(null);
+  };
+
+  const undoPalette = () => {
+    if (!prevPalette) return;
+    setTheme({ ...theme, colors: prevPalette });
+    setPrevPalette(null);
+    toast({ title: "이전 팔레트로 되돌렸습니다" });
   };
 
   return (
@@ -184,34 +255,128 @@ const AdminTheme = () => {
             AI 테마 생성
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="mb-4 text-sm text-muted-foreground">
-            이미지를 업로드하면 AI가 색상 팔레트를 분석하여 테마를 자동 생성합니다
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            이미지를 업로드하면 AI가 주요 색상을 추출해 팔레트를 제안합니다. JPG·PNG·WebP, 최대 {MAX_SIZE_MB}MB.
           </p>
+
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             className="hidden"
             onChange={handleImageUpload}
           />
-          <Button
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={aiLoading}
-          >
-            {aiLoading ? (
-              <>
-                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                분석 중...
-              </>
-            ) : (
-              <>
-                <Upload className="mr-2 h-4 w-4" />
-                이미지 업로드
-              </>
-            )}
-          </Button>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Drop zone */}
+            <div
+              onClick={() => !aiLoading && fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!aiLoading) setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              role="button"
+              tabIndex={0}
+              className={`group relative flex aspect-video cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-dashed transition-all ${
+                isDragging
+                  ? "border-primary bg-primary/5 scale-[1.01]"
+                  : "border-border hover:border-primary/60 hover:bg-muted/40"
+              } ${aiLoading ? "cursor-not-allowed opacity-70" : ""}`}
+            >
+              {previewUrl ? (
+                <>
+                  <img
+                    src={previewUrl}
+                    alt="업로드 미리보기"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  {!aiLoading && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        discardExtracted();
+                      }}
+                      className="absolute right-2 top-2 rounded-full bg-background/90 p-1.5 shadow-sm hover:bg-background"
+                      aria-label="이미지 제거"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {aiLoading && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/70 backdrop-blur-sm">
+                      <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                      <p className="text-xs font-medium text-foreground">{uploadProgress}</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="rounded-full bg-muted p-3 transition-colors group-hover:bg-primary/10">
+                    <ImagePlus className="h-6 w-6 text-muted-foreground group-hover:text-primary" />
+                  </div>
+                  <p className="text-sm font-medium">
+                    {isDragging ? "여기에 놓으세요" : "이미지를 드래그하거나 클릭"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">JPG · PNG · WebP · {MAX_SIZE_MB}MB 이하</p>
+                </>
+              )}
+            </div>
+
+            {/* Extracted palette preview */}
+            <div className="flex flex-col rounded-lg border border-border/60 bg-muted/20 p-4">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                추출된 팔레트
+              </p>
+              {extractedPalette ? (
+                <>
+                  <div className="grid flex-1 grid-cols-5 gap-2">
+                    {COLOR_FIELDS.map(({ key, label }) => {
+                      const hsl = extractedPalette[key];
+                      return (
+                        <div key={key} className="flex flex-col items-center gap-1.5">
+                          <div
+                            className="h-12 w-full rounded-md ring-1 ring-border/40"
+                            style={{ backgroundColor: hsl ? `hsl(${hsl})` : undefined }}
+                            title={label}
+                          />
+                          <span className="text-[10px] text-muted-foreground text-center leading-tight">
+                            {label.split(" ")[0]}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Button size="sm" onClick={applyExtractedPalette} className="flex-1 gap-1.5">
+                      <Check className="h-3.5 w-3.5" /> 적용하기
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={discardExtracted}>
+                      취소
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-1 items-center justify-center">
+                  <p className="text-xs text-muted-foreground">
+                    {aiLoading ? uploadProgress || "분석 중..." : "이미지를 업로드하면 여기에 표시됩니다"}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {prevPalette && (
+            <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/30 px-3 py-2">
+              <p className="text-xs text-muted-foreground">방금 적용한 팔레트를 되돌릴 수 있습니다</p>
+              <Button size="sm" variant="ghost" onClick={undoPalette} className="gap-1.5">
+                <Undo2 className="h-3.5 w-3.5" /> 되돌리기
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
