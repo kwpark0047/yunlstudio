@@ -354,6 +354,42 @@ export type Database = {
         }
         Relationships: []
       }
+      theme_presets: {
+        Row: {
+          colors: Json
+          created_at: string
+          created_by: string | null
+          description: string | null
+          fonts: Json
+          id: string
+          name: string
+          thumbnail_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          colors?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          fonts?: Json
+          id?: string
+          name: string
+          thumbnail_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          colors?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          fonts?: Json
+          id?: string
+          name?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
