@@ -19,9 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon, Eye } from "lucide-react";
 import { artworkSchema, categorySchema } from "@/lib/validations/admin";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import soldOutStamp from "@/assets/sold-out-stamp.png";
 
 const AdminGallery = () => {
