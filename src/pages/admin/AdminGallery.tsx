@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -19,16 +20,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, FolderPlus, Upload, ImageIcon, Eye } from "lucide-react";
 import { artworkSchema, categorySchema } from "@/lib/validations/admin";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import soldOutStamp from "@/assets/sold-out-stamp.png";
 
 const AdminGallery = () => {
   const queryClient = useQueryClient();
   const [artworkDialogOpen, setArtworkDialogOpen] = useState(false);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [editingArtwork, setEditingArtwork] = useState<{ id: string } | null>(null);
+  const [selectedArtwork, setSelectedArtwork] = useState<{
+    id: string;
+    title: string;
+    artist?: string | null;
+    description?: string | null;
+    image_url: string;
+    category_id?: string | null;
+    medium?: string | null;
+    dimensions?: string | null;
+    year?: string | null;
+    is_sold_out?: boolean;
+    created_at?: string;
+    gallery_categories?: { name: string } | null;
+  } | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +199,7 @@ const AdminGallery = () => {
     setUploading(false);
   };
 
-  const openEdit = (artwork: { id: string; title: string; artist?: string; description?: string; image_url: string; category_id?: string; medium?: string; dimensions?: string; year?: string; is_sold_out?: boolean }) => {
+  const openEdit = (artwork: { id: string; title: string; artist?: string | null; description?: string | null; image_url: string; category_id?: string | null; medium?: string | null; dimensions?: string | null; year?: string | null; is_sold_out?: boolean }) => {
     setEditingArtwork(artwork);
     setForm({
       title: artwork.title,
@@ -196,6 +213,11 @@ const AdminGallery = () => {
       is_sold_out: !!artwork.is_sold_out,
     });
     setArtworkDialogOpen(true);
+  };
+
+  const openDetail = (artwork: typeof selectedArtwork) => {
+    setSelectedArtwork(artwork);
+    setDetailDialogOpen(true);
   };
 
   return (
@@ -375,11 +397,14 @@ const AdminGallery = () => {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {artworks.map((artwork) => (
               <div key={artwork.id} className="group overflow-hidden rounded-lg border border-border/60">
-                <div className="relative aspect-square overflow-hidden bg-warm/30">
+                <div
+                  className="relative aspect-square cursor-pointer overflow-hidden bg-warm/30"
+                  onClick={() => openDetail(artwork)}
+                >
                   <img
                     src={artwork.image_url}
                     alt={artwork.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {(artwork as { is_sold_out?: boolean }).is_sold_out && (
                     <img
@@ -388,11 +413,14 @@ const AdminGallery = () => {
                       className="pointer-events-none absolute left-1/2 top-1/2 w-2/3 max-w-[160px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-md"
                     />
                   )}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
+                    <Eye className="h-8 w-8 text-white opacity-0 drop-shadow-md transition-opacity group-hover:opacity-100" />
+                  </div>
                 </div>
                 <div className="p-3">
-                  <p className="text-sm font-medium truncate">{artwork.title}</p>
+                  <p className="truncate text-sm font-medium">{artwork.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {(artwork as { gallery_categories?: { name: string } }).gallery_categories?.name ?? "mifeny"}
+                    {(artwork as { gallery_categories?: { name: string } }).gallery_categories?.name ?? "미분류"}
                   </p>
                   <div className="mt-2 flex gap-1">
                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(artwork)}>
@@ -417,6 +445,101 @@ const AdminGallery = () => {
           </div>
         )}
       </div>
+      {/* Detail Dialog */}
+      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl font-light">작품 상세</DialogTitle>
+            <DialogDescription>작품의 상세 정보를 확인합니다</DialogDescription>
+          </DialogHeader>
+          {selectedArtwork && (
+            <div className="space-y-6">
+              <div className="relative overflow-hidden rounded-md bg-warm/30">
+                <img
+                  src={selectedArtwork.image_url}
+                  alt={selectedArtwork.title}
+                  className="h-auto w-full object-contain"
+                />
+                {selectedArtwork.is_sold_out && (
+                  <img
+                    src={soldOutStamp}
+                    alt="Sold Out"
+                    className="pointer-events-none absolute left-1/2 top-1/2 w-1/2 max-w-[280px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-lg"
+                  />
+                )}
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="font-serif text-2xl font-light">{selectedArtwork.title}</h2>
+                    {selectedArtwork.artist && (
+                      <p className="mt-1 text-sm text-muted-foreground">{selectedArtwork.artist}</p>
+                    )}
+                  </div>
+                  {selectedArtwork.is_sold_out ? (
+                    <Badge variant="destructive">Sold Out</Badge>
+                  ) : (
+                    <Badge variant="secondary">구매 가능</Badge>
+                  )}
+                </div>
+
+                {selectedArtwork.description && (
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                    {selectedArtwork.description}
+                  </p>
+                )}
+
+                <dl className="space-y-2 border-t border-border/50 pt-4 text-sm">
+                  {selectedArtwork.medium && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">재료</dt>
+                      <dd>{selectedArtwork.medium}</dd>
+                    </div>
+                  )}
+                  {selectedArtwork.dimensions && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">크기</dt>
+                      <dd>{selectedArtwork.dimensions}</dd>
+                    </div>
+                  )}
+                  {selectedArtwork.year && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">연도</dt>
+                      <dd>{selectedArtwork.year}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">카테고리</dt>
+                    <dd>{selectedArtwork.gallery_categories?.name ?? "미분류"}</dd>
+                  </div>
+                  {selectedArtwork.created_at && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">등록일</dt>
+                      <dd>{new Date(selectedArtwork.created_at).toLocaleDateString("ko-KR")}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-border/50 pt-4">
+                <Button variant="outline" onClick={() => setDetailDialogOpen(false)}>
+                  닫기
+                </Button>
+                <Button
+                  onClick={() => {
+                    setDetailDialogOpen(false);
+                    openEdit(selectedArtwork);
+                  }}
+                >
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  수정
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
