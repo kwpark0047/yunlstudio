@@ -29,7 +29,22 @@ const AdminGallery = () => {
   const queryClient = useQueryClient();
   const [artworkDialogOpen, setArtworkDialogOpen] = useState(false);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [editingArtwork, setEditingArtwork] = useState<{ id: string } | null>(null);
+  const [selectedArtwork, setSelectedArtwork] = useState<{
+    id: string;
+    title: string;
+    artist?: string | null;
+    description?: string | null;
+    image_url: string;
+    category_id?: string | null;
+    medium?: string | null;
+    dimensions?: string | null;
+    year?: string | null;
+    is_sold_out?: boolean;
+    created_at?: string;
+    gallery_categories?: { name: string } | null;
+  } | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
