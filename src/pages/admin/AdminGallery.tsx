@@ -49,6 +49,16 @@ const AdminGallery = () => {
   const [newCategory, setNewCategory] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const detailContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (detailDialogOpen && detailContentRef.current) {
+      const timer = setTimeout(() => {
+        detailContentRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [detailDialogOpen]);
 
   const [form, setForm] = useState({
     title: "",
