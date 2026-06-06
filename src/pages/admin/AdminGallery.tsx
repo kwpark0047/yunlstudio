@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,16 @@ const AdminGallery = () => {
   const [newCategory, setNewCategory] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const detailContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (detailDialogOpen && detailContentRef.current) {
+      const timer = setTimeout(() => {
+        detailContentRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [detailDialogOpen]);
 
   const [form, setForm] = useState({
     title: "",
@@ -447,13 +457,29 @@ const AdminGallery = () => {
       </div>
       {/* Detail Dialog */}
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
+        <DialogContent
+          className="max-h-[90vh] max-w-2xl overflow-y-auto"
+          onEscapeKeyDown={() => setDetailDialogOpen(false)}
+          onInteractOutside={() => setDetailDialogOpen(false)}
+          aria-describedby="detail-dialog-desc"
+        >
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-light">작품 상세</DialogTitle>
-            <DialogDescription>작품의 상세 정보를 확인합니다</DialogDescription>
+            <DialogTitle id="detail-dialog-title" className="font-serif text-xl font-light">
+              작품 상세
+            </DialogTitle>
+            <DialogDescription id="detail-dialog-desc">
+              작품의 상세 정보를 확인합니다
+            </DialogDescription>
           </DialogHeader>
           {selectedArtwork && (
-            <div className="space-y-6">
+            <div
+              ref={detailContentRef}
+              tabIndex={-1}
+              role="document"
+              aria-labelledby="detail-dialog-title"
+              aria-describedby="detail-dialog-desc"
+              className="space-y-6 outline-none"
+            >
               <div className="relative overflow-hidden rounded-md bg-warm/30">
                 <img
                   src={selectedArtwork.image_url}
@@ -523,7 +549,15 @@ const AdminGallery = () => {
               </div>
 
               <div className="flex justify-end gap-2 border-t border-border/50 pt-4">
-                <Button variant="outline" onClick={() => setDetailDialogOpen(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setDetailDialogOpen(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setDetailDialogOpen(false);
+                    }
+                  }}
+                >
                   닫기
                 </Button>
                 <Button
