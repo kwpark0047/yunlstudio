@@ -198,7 +198,7 @@ const AdminGallery = () => {
     setUploading(false);
   };
 
-  const openEdit = (artwork: { id: string; title: string; artist?: string; description?: string; image_url: string; category_id?: string; medium?: string; dimensions?: string; year?: string; is_sold_out?: boolean }) => {
+  const openEdit = (artwork: { id: string; title: string; artist?: string | null; description?: string | null; image_url: string; category_id?: string | null; medium?: string | null; dimensions?: string | null; year?: string | null; is_sold_out?: boolean }) => {
     setEditingArtwork(artwork);
     setForm({
       title: artwork.title,
@@ -212,6 +212,11 @@ const AdminGallery = () => {
       is_sold_out: !!artwork.is_sold_out,
     });
     setArtworkDialogOpen(true);
+  };
+
+  const openDetail = (artwork: typeof selectedArtwork) => {
+    setSelectedArtwork(artwork);
+    setDetailDialogOpen(true);
   };
 
   return (
