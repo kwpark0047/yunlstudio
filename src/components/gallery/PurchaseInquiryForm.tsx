@@ -85,26 +85,24 @@ const PurchaseInquiryForm = ({
       const fullMessage = `${artworkInfo}\n\n${values.message}`;
 
       // Save to inquiries table
-      const { error: dbError } = await supabase.from("inquiries").insert({
-        name: values.name,
-        phone: values.phone,
-        email: values.email || null,
-        subject,
-        message: fullMessage,
-      });
+      const { data: inserted, error: dbError } = await supabase
+        .from("inquiries")
+        .insert({
+          name: values.name,
+          phone: values.phone,
+          email: values.email || null,
+          subject,
+          message: fullMessage,
+        })
+        .select("id")
+        .single();
 
       if (dbError) throw dbError;
 
       // Send email notification
       try {
         await supabase.functions.invoke("send-inquiry-email", {
-          body: {
-            name: values.name,
-            phone: values.phone,
-            email: values.email,
-            subject,
-            message: fullMessage,
-          },
+          body: { id: inserted.id },
         });
       } catch {
         console.warn("Email notification failed, but inquiry was saved.");
