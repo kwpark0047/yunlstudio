@@ -1,5 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  extractClientIp,
+  getAdminClient,
+  logRequest,
+  type RequestOutcome,
+} from "../_shared/log-request.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,24 +13,46 @@ const corsHeaders = {
 };
 
 const ADMIN_EMAIL = "yunlstudio73@gmail.com";
+const ENDPOINT = "send-reservation-email";
+const GENERIC_ERROR = "요청을 처리할 수 없습니다.";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const ip = extractClientIp(req);
+  const userAgent = req.headers.get("user-agent");
+  const admin = getAdminClient();
+  let rowId: string | null = null;
+
+  const respond = async (
+    status: number,
+    body: Record<string, unknown>,
+    outcome: RequestOutcome,
+    errorCode?: string,
+  ) => {
+    await logRequest(admin, {
+      endpoint: ENDPOINT,
+      ip,
+      user_agent: userAgent,
+      row_id: rowId,
+      outcome,
+      status_code: status,
+      error_code: errorCode ?? null,
+    });
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  };
+
   try {
     const { id } = await req.json();
     if (!id || typeof id !== "string") {
-      return new Response(
-        JSON.stringify({ error: "reservation id is required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return await respond(400, { error: "잘못된 요청입니다." }, "bad_request", "missing_id");
     }
-
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    rowId = id;
 
     const { data: row, error: fetchError } = await admin
       .from("reservations")
@@ -34,9 +61,12 @@ serve(async (req) => {
       .maybeSingle();
 
     if (fetchError || !row) {
-      return new Response(
-        JSON.stringify({ error: "Reservation not found" }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      if (fetchError) console.error(`[${ENDPOINT}] db fetch failed: ${fetchError.message}`);
+      return await respond(
+        404,
+        { error: "예약을 찾을 수 없습니다." },
+        "not_found",
+        "row_not_found",
       );
     }
 
@@ -44,11 +74,8 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
-      return new Response(
-        JSON.stringify({ error: "Email service not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.error(`[${ENDPOINT}] LOVABLE_API_KEY missing`);
+      return await respond(500, { error: GENERIC_ERROR }, "config_error", "missing_api_key");
     }
 
     const safeHtml = (str: string) =>
@@ -84,26 +111,26 @@ serve(async (req) => {
     });
 
     if (!emailRes.ok) {
-      const errText = await emailRes.text();
-      console.error(`Email API failed [${emailRes.status}]: ${errText}`);
-      return new Response(
-        JSON.stringify({ success: false, error: "Email sending failed" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      const errText = await emailRes.text().catch(() => "");
+      console.error(`[${ENDPOINT}] email API [${emailRes.status}]: ${errText.slice(0, 300)}`);
+      return await respond(
+        502,
+        { success: false, error: GENERIC_ERROR },
+        "upstream_error",
+        `email_api_${emailRes.status}`,
       );
     }
 
     await emailRes.text();
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return await respond(200, { success: true }, "success");
   } catch (error) {
-    console.error("Error:", error);
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    return new Response(
-      JSON.stringify({ success: false, error: msg }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    console.error(`[${ENDPOINT}] unhandled:`, error);
+    return await respond(
+      500,
+      { success: false, error: GENERIC_ERROR },
+      "internal_error",
+      "unhandled_exception",
     );
   }
 });
