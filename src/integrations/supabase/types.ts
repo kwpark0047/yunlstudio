@@ -85,6 +85,42 @@ export type Database = {
           },
         ]
       }
+      edge_request_logs: {
+        Row: {
+          created_at: string
+          endpoint: string
+          error_code: string | null
+          id: string
+          ip: string | null
+          outcome: string
+          row_id: string | null
+          status_code: number | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          error_code?: string | null
+          id?: string
+          ip?: string | null
+          outcome: string
+          row_id?: string | null
+          status_code?: number | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          error_code?: string | null
+          id?: string
+          ip?: string | null
+          outcome?: string
+          row_id?: string | null
+          status_code?: number | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       gallery_artworks: {
         Row: {
           artist: string | null
