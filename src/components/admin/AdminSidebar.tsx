@@ -8,6 +8,7 @@ import {
   Palette,
   CalendarCheck,
   Megaphone,
+  Activity,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,6 +35,7 @@ const menuItems = [
 
 const adminOnlyItems = [
   { title: "역할 관리", url: "/admin/roles", icon: Users },
+  { title: "Edge 함수 로그", url: "/admin/edge-logs", icon: Activity },
 ];
 
 export function AdminSidebar() {

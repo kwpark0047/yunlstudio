@@ -25,6 +25,7 @@ import AdminRoles from "./pages/admin/AdminRoles";
 import AdminTheme from "./pages/admin/AdminTheme";
 import AdminReservations from "./pages/admin/AdminReservations";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
+import AdminEdgeLogs from "./pages/admin/AdminEdgeLogs";
 
 const ParticleBackground = lazy(() => import("@/components/background/ParticleBackground"));
 
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="theme" element={<AdminTheme />} />
               <Route path="reservations" element={<AdminReservations />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="edge-logs" element={<AdminEdgeLogs />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

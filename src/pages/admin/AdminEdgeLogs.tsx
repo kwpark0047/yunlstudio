@@ -1,0 +1,288 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { ko } from "date-fns/locale";
+import { CalendarIcon, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const ENDPOINTS = [
+  { value: "all", label: "전체" },
+  { value: "send-inquiry-email", label: "send-inquiry-email" },
+  { value: "send-reservation-email", label: "send-reservation-email" },
+];
+
+const OUTCOMES = [
+  { value: "all", label: "전체" },
+  { value: "success", label: "성공" },
+  { value: "bad_request", label: "잘못된 요청" },
+  { value: "not_found", label: "데이터 없음" },
+  { value: "config_error", label: "설정 오류" },
+  { value: "upstream_error", label: "업스트림 오류" },
+  { value: "internal_error", label: "내부 오류" },
+];
+
+const outcomeLabels: Record<string, string> = {
+  success: "성공",
+  bad_request: "잘못된 요청",
+  not_found: "데이터 없음",
+  config_error: "설정 오류",
+  upstream_error: "업스트림 오류",
+  internal_error: "내부 오류",
+};
+
+const outcomeVariant = (o: string) => {
+  if (o === "success") return "default" as const;
+  if (o === "bad_request" || o === "not_found") return "outline" as const;
+  return "destructive" as const;
+};
+
+const AdminEdgeLogs = () => {
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [endpoint, setEndpoint] = useState<string>("all");
+  const [outcome, setOutcome] = useState<string>("all");
+
+  const { data: logs = [], isLoading } = useQuery({
+    queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
+    queryFn: async () => {
+      let query = supabase
+        .from("edge_request_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500);
+
+      if (startDate) {
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        query = query.gte("created_at", start.toISOString());
+      }
+      if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        query = query.lte("created_at", end.toISOString());
+      }
+      if (endpoint && endpoint !== "all") {
+        query = query.eq("endpoint", endpoint);
+      }
+      if (outcome && outcome !== "all") {
+        query = query.eq("outcome", outcome);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const handleReset = () => {
+    setStartDate(undefined);
+    setEndDate(undefined);
+    setEndpoint("all");
+    setOutcome("all");
+  };
+
+  return (
+    <div>
+      <h1 className="font-serif text-2xl font-light">Edge 함수 요청 로그</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        이메일 Edge 함수의 요청 기록을 확인합니다
+      </p>
+
+      <Card className="mt-6">
+        <CardContent className="p-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">시작일</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-[160px] justify-start text-left font-normal",
+                      !startDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {startDate ? format(startDate, "yyyy-MM-dd") : <span>날짜 선택</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={startDate}
+                    onSelect={setStartDate}
+                    initialFocus
+                    locale={ko}
+                    className="p-3 pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">종료일</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-[160px] justify-start text-left font-normal",
+                      !endDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {endDate ? format(endDate, "yyyy-MM-dd") : <span>날짜 선택</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={endDate}
+                    onSelect={setEndDate}
+                    initialFocus
+                    locale={ko}
+                    className="p-3 pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">엔드포인트</Label>
+              <Select value={endpoint} onValueChange={setEndpoint}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ENDPOINTS.map((e) => (
+                    <SelectItem key={e.value} value={e.value}>
+                      {e.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">결과</Label>
+              <Select value={outcome} onValueChange={setOutcome}>
+                <SelectTrigger className="w-[160px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {OUTCOMES.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              className="mb-0.5"
+            >
+              <RotateCcw className="mr-1 h-4 w-4" />
+              초기화
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-4">
+        <CardContent className="p-0">
+          {isLoading ? (
+            <p className="p-6 text-center text-sm text-muted-foreground">로딩 중...</p>
+          ) : logs.length === 0 ? (
+            <p className="p-6 text-center text-sm text-muted-foreground">
+              조건에 맞는 로그가 없습니다
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="whitespace-nowrap">접수일</TableHead>
+                    <TableHead>엔드포인트</TableHead>
+                    <TableHead>결과</TableHead>
+                    <TableHead className="whitespace-nowrap">상태 코드</TableHead>
+                    <TableHead className="whitespace-nowrap">Row ID</TableHead>
+                    <TableHead>IP</TableHead>
+                    <TableHead>User-Agent</TableHead>
+                    <TableHead>에러 코드</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {logs.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        {format(new Date(log.created_at), "yy.MM.dd HH:mm:ss")}
+                      </TableCell>
+                      <TableCell className="text-xs font-mono">{log.endpoint}</TableCell>
+                      <TableCell>
+                        <Badge variant={outcomeVariant(log.outcome)}>
+                          {outcomeLabels[log.outcome] || log.outcome}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center text-xs">
+                        {log.status_code ?? "-"}
+                      </TableCell>
+                      <TableCell className="max-w-[120px] truncate font-mono text-xs">
+                        {log.row_id ?? "-"}
+                      </TableCell>
+                      <TableCell className="text-xs">{log.ip ?? "-"}</TableCell>
+                      <TableCell className="max-w-[200px] truncate text-xs">
+                        {log.user_agent ?? "-"}
+                      </TableCell>
+                      <TableCell className="text-xs text-destructive">
+                        {log.error_code ?? "-"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {!isLoading && logs.length > 0 && (
+        <p className="mt-2 text-right text-xs text-muted-foreground">
+          총 {logs.length}건 (최대 500건)
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default AdminEdgeLogs;
