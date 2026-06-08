@@ -74,7 +74,9 @@ const BoardDetail = () => {
       const { error } = await supabase.from("comments").insert({
         post_id: id!,
         author_id: user.id,
-        author_name: user.user_metadata?.display_name || user.email || "익명",
+        author_name:
+          user.user_metadata?.display_name ||
+          (user.email ? user.email.split("@")[0] : "익명"),
         content: result.data.content,
       });
       if (error) throw error;

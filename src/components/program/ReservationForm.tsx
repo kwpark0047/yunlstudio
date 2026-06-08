@@ -71,10 +71,12 @@ const ReservationForm = () => {
   const onSubmit = async (values: ReservationValues) => {
     setSubmitting(true);
     try {
-      // Save to DB
+      // Save to DB (client-generated id so the email function can reference it)
+      const reservationId = crypto.randomUUID();
       const { error: dbError } = await supabase
         .from("reservations")
         .insert({
+          id: reservationId,
           name: values.name,
           phone: values.phone,
           email: values.email || null,
@@ -85,10 +87,10 @@ const ReservationForm = () => {
 
       if (dbError) throw dbError;
 
-      // Send email notification to admin
+      // Send email notification to admin (function fetches the row by id)
       try {
         await supabase.functions.invoke("send-reservation-email", {
-          body: values,
+          body: { id: reservationId },
         });
       } catch {
         console.warn("Email notification failed, but reservation was saved.");

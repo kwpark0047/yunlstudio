@@ -56,7 +56,9 @@ const AdminPosts = () => {
           title: result.data.title,
           content: result.data.content,
           author_id: user!.id,
-          author_name: user!.user_metadata?.display_name || user!.email || "관리자",
+          author_name:
+            user!.user_metadata?.display_name ||
+            (user!.email ? user!.email.split("@")[0] : "관리자"),
         });
         if (error) throw error;
       }

@@ -83,7 +83,9 @@ const Board = () => {
         title: result.data.title,
         content: result.data.content,
         author_id: user.id,
-        author_name: user.user_metadata?.display_name || user.email || "익명",
+        author_name:
+          user.user_metadata?.display_name ||
+          (user.email ? user.email.split("@")[0] : "익명"),
       });
       if (error) throw error;
     },

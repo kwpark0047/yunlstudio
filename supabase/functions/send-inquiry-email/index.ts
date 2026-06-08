@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,14 +15,32 @@ serve(async (req) => {
   }
 
   try {
-    const { name, phone, email, subject, message } = await req.json();
-
-    if (!name || !phone || !subject || !message) {
+    const { id } = await req.json();
+    if (!id || typeof id !== "string") {
       return new Response(
-        JSON.stringify({ error: "필수 항목이 누락되었습니다." }),
+        JSON.stringify({ error: "inquiry id is required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+
+    const { data: row, error: fetchError } = await admin
+      .from("inquiries")
+      .select("name, phone, email, subject, message")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (fetchError || !row) {
+      return new Response(
+        JSON.stringify({ error: "Inquiry not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { name, phone, email, subject, message } = row;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {

@@ -84,8 +84,11 @@ const PurchaseInquiryForm = ({
 
       const fullMessage = `${artworkInfo}\n\n${values.message}`;
 
-      // Save to inquiries table
+      // Save to inquiries table (client-generated id so we can reference it
+      // without needing SELECT privilege on the row)
+      const inquiryId = crypto.randomUUID();
       const { error: dbError } = await supabase.from("inquiries").insert({
+        id: inquiryId,
         name: values.name,
         phone: values.phone,
         email: values.email || null,
@@ -95,16 +98,10 @@ const PurchaseInquiryForm = ({
 
       if (dbError) throw dbError;
 
-      // Send email notification
+      // Send email notification (function fetches the row by id)
       try {
         await supabase.functions.invoke("send-inquiry-email", {
-          body: {
-            name: values.name,
-            phone: values.phone,
-            email: values.email,
-            subject,
-            message: fullMessage,
-          },
+          body: { id: inquiryId },
         });
       } catch {
         console.warn("Email notification failed, but inquiry was saved.");
