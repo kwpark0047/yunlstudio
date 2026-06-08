@@ -127,9 +127,11 @@ serve(async (req) => {
     if (!emailRes.ok) {
       const errText = await emailRes.text().catch(() => "");
       console.error(`[${ENDPOINT}] email API [${emailRes.status}]: ${errText.slice(0, 300)}`);
-      return new Response(
-        JSON.stringify({ success: false, error: GENERIC_ERROR }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      return await respond(
+        502,
+        { success: false, error: GENERIC_ERROR },
+        "upstream_error",
+        `email_api_${emailRes.status}`,
       );
     }
     await emailRes.text();
