@@ -27,6 +27,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -77,6 +84,18 @@ const CSV_COLUMNS = [
 
 type CsvColumnKey = (typeof CSV_COLUMNS)[number]["key"];
 
+type LogRow = {
+  id: string;
+  created_at: string;
+  endpoint: string;
+  outcome: string;
+  status_code: number | null;
+  row_id: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  error_code: string | null;
+};
+
 const DEFAULT_SELECTED: CsvColumnKey[] = [
   "created_at",
   "endpoint",
@@ -96,6 +115,7 @@ const AdminEdgeLogs = () => {
   const [selectedColumns, setSelectedColumns] = useState<Set<CsvColumnKey>>(
     new Set(DEFAULT_SELECTED)
   );
+  const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
@@ -125,7 +145,7 @@ const AdminEdgeLogs = () => {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+      return data as LogRow[];
     },
   });
 
@@ -355,7 +375,11 @@ const AdminEdgeLogs = () => {
                 </TableHeader>
                 <TableBody>
                   {logs.map((log) => (
-                    <TableRow key={log.id}>
+                    <TableRow
+                      key={log.id}
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => setSelectedLog(log)}
+                    >
                       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                         {format(new Date(log.created_at), "yy.MM.dd HH:mm:ss")}
                       </TableCell>
@@ -392,6 +416,57 @@ const AdminEdgeLogs = () => {
           총 {logs.length}건 (최대 500건)
         </p>
       )}
+
+      <Dialog open={!!selectedLog} onOpenChange={(open) => !open && setSelectedLog(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>요청 상세</DialogTitle>
+            <DialogDescription>
+              {selectedLog && format(new Date(selectedLog.created_at), "yyyy.MM.dd HH:mm:ss")}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedLog && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-[100px_1fr] gap-y-3 text-sm">
+                <span className="text-muted-foreground">엔드포인트</span>
+                <span className="font-mono">{selectedLog.endpoint}</span>
+
+                <span className="text-muted-foreground">결과</span>
+                <span>
+                  <Badge variant={outcomeVariant(selectedLog.outcome)}>
+                    {outcomeLabels[selectedLog.outcome] || selectedLog.outcome}
+                  </Badge>
+                </span>
+
+                <span className="text-muted-foreground">상태 코드</span>
+                <span>{selectedLog.status_code ?? "-"}</span>
+
+                <span className="text-muted-foreground">에러 코드</span>
+                <span className="text-destructive">{selectedLog.error_code ?? "-"}</span>
+              </div>
+
+              <div className="border-t pt-4">
+                <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  메타 정보
+                </h4>
+                <div className="grid grid-cols-[100px_1fr] gap-y-3 text-sm">
+                  <span className="text-muted-foreground">ID</span>
+                  <span className="font-mono text-xs">{selectedLog.id}</span>
+
+                  <span className="text-muted-foreground">Row ID</span>
+                  <span className="font-mono text-xs">{selectedLog.row_id ?? "-"}</span>
+
+                  <span className="text-muted-foreground">IP</span>
+                  <span className="font-mono text-xs">{selectedLog.ip ?? "-"}</span>
+
+                  <span className="text-muted-foreground">User-Agent</span>
+                  <span className="break-all text-xs">{selectedLog.user_agent ?? "-"}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
