@@ -108,6 +108,36 @@ const AdminEdgeLogs = () => {
     setOutcome("all");
   };
 
+  const handleExportCsv = () => {
+    if (!logs.length) return;
+    const headers = ["접수일", "엔드포인트", "결과", "상태 코드", "Row ID", "IP", "User-Agent", "에러 코드"];
+    const rows = logs.map((log) => [
+      format(new Date(log.created_at), "yyyy-MM-dd HH:mm:ss"),
+      log.endpoint,
+      outcomeLabels[log.outcome] || log.outcome,
+      log.status_code ?? "",
+      log.row_id ?? "",
+      log.ip ?? "",
+      (log.user_agent ?? "").replace(/"/g, '""'),
+      log.error_code ?? "",
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const fileName = `edge-logs_${format(new Date(), "yyyyMMdd_HHmmss")}.csv`;
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
       <h1 className="font-serif text-2xl font-light">Edge 함수 요청 로그</h1>
