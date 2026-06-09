@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -63,11 +64,38 @@ const outcomeVariant = (o: string) => {
   return "destructive" as const;
 };
 
+const CSV_COLUMNS = [
+  { key: "created_at", label: "접수일" },
+  { key: "endpoint", label: "엔드포인트" },
+  { key: "outcome", label: "결과" },
+  { key: "status_code", label: "상태 코드" },
+  { key: "row_id", label: "Row ID" },
+  { key: "ip", label: "IP" },
+  { key: "user_agent", label: "User-Agent" },
+  { key: "error_code", label: "에러 코드" },
+] as const;
+
+type CsvColumnKey = (typeof CSV_COLUMNS)[number]["key"];
+
+const DEFAULT_SELECTED: CsvColumnKey[] = [
+  "created_at",
+  "endpoint",
+  "outcome",
+  "status_code",
+  "row_id",
+  "ip",
+  "user_agent",
+  "error_code",
+];
+
 const AdminEdgeLogs = () => {
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [endpoint, setEndpoint] = useState<string>("all");
   const [outcome, setOutcome] = useState<string>("all");
+  const [selectedColumns, setSelectedColumns] = useState<Set<CsvColumnKey>>(
+    new Set(DEFAULT_SELECTED)
+  );
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
@@ -108,19 +136,46 @@ const AdminEdgeLogs = () => {
     setOutcome("all");
   };
 
+  const toggleColumn = (key: CsvColumnKey) => {
+    setSelectedColumns((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
   const handleExportCsv = () => {
-    if (!logs.length) return;
-    const headers = ["접수일", "엔드포인트", "결과", "상태 코드", "Row ID", "IP", "User-Agent", "에러 코드"];
-    const rows = logs.map((log) => [
-      format(new Date(log.created_at), "yyyy-MM-dd HH:mm:ss"),
-      log.endpoint,
-      outcomeLabels[log.outcome] || log.outcome,
-      log.status_code ?? "",
-      log.row_id ?? "",
-      log.ip ?? "",
-      (log.user_agent ?? "").replace(/"/g, '""'),
-      log.error_code ?? "",
-    ]);
+    if (!logs.length || selectedColumns.size === 0) return;
+
+    const activeColumns = CSV_COLUMNS.filter((c) => selectedColumns.has(c.key));
+    const headers = activeColumns.map((c) => c.label);
+
+    const rows = logs.map((log) =>
+      activeColumns.map((col) => {
+        switch (col.key) {
+          case "created_at":
+            return format(new Date(log.created_at), "yyyy-MM-dd HH:mm:ss");
+          case "outcome":
+            return outcomeLabels[log.outcome] || log.outcome;
+          case "status_code":
+            return log.status_code ?? "";
+          case "row_id":
+            return log.row_id ?? "";
+          case "ip":
+            return log.ip ?? "";
+          case "user_agent":
+            return (log.user_agent ?? "").replace(/"/g, '""');
+          case "error_code":
+            return log.error_code ?? "";
+          default:
+            return (log as Record<string, string | number | null>)[col.key] ?? "";
+        }
+      })
+    );
 
     const csvContent = [headers, ...rows]
       .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
@@ -249,12 +304,28 @@ const AdminEdgeLogs = () => {
               variant="outline"
               size="sm"
               onClick={handleExportCsv}
-              disabled={!logs.length}
+              disabled={!logs.length || selectedColumns.size === 0}
               className="mb-0.5"
             >
               <FileDown className="mr-1 h-4 w-4" />
               CSV보내기
             </Button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4">
+            <span className="text-xs text-muted-foreground">보낼 컬럼:</span>
+            {CSV_COLUMNS.map((col) => (
+              <label
+                key={col.key}
+                className="flex cursor-pointer items-center gap-1.5 text-sm"
+              >
+                <Checkbox
+                  checked={selectedColumns.has(col.key)}
+                  onCheckedChange={() => toggleColumn(col.key)}
+                />
+                <span className="text-xs">{col.label}</span>
+              </label>
+            ))}
           </div>
         </CardContent>
       </Card>
