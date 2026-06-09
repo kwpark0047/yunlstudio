@@ -29,7 +29,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarIcon, RotateCcw } from "lucide-react";
+import { CalendarIcon, RotateCcw, FileDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ENDPOINTS = [
@@ -106,6 +106,36 @@ const AdminEdgeLogs = () => {
     setEndDate(undefined);
     setEndpoint("all");
     setOutcome("all");
+  };
+
+  const handleExportCsv = () => {
+    if (!logs.length) return;
+    const headers = ["접수일", "엔드포인트", "결과", "상태 코드", "Row ID", "IP", "User-Agent", "에러 코드"];
+    const rows = logs.map((log) => [
+      format(new Date(log.created_at), "yyyy-MM-dd HH:mm:ss"),
+      log.endpoint,
+      outcomeLabels[log.outcome] || log.outcome,
+      log.status_code ?? "",
+      log.row_id ?? "",
+      log.ip ?? "",
+      (log.user_agent ?? "").replace(/"/g, '""'),
+      log.error_code ?? "",
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const fileName = `edge-logs_${format(new Date(), "yyyyMMdd_HHmmss")}.csv`;
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -214,6 +244,16 @@ const AdminEdgeLogs = () => {
             >
               <RotateCcw className="mr-1 h-4 w-4" />
               초기화
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={!logs.length}
+              className="mb-0.5"
+            >
+              <FileDown className="mr-1 h-4 w-4" />
+              CSV보내기
             </Button>
           </div>
         </CardContent>
