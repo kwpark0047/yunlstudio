@@ -245,6 +245,16 @@ const AdminEdgeLogs = () => {
               <RotateCcw className="mr-1 h-4 w-4" />
               초기화
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={!logs.length}
+              className="mb-0.5"
+            >
+              <FileDown className="mr-1 h-4 w-4" />
+              CSV보내기
+            </Button>
           </div>
         </CardContent>
       </Card>
