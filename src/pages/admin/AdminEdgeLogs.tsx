@@ -37,7 +37,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarIcon, RotateCcw, FileDown } from "lucide-react";
+import { CalendarIcon, RotateCcw, FileDown, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ENDPOINTS = [
@@ -94,6 +94,7 @@ type LogRow = {
   ip: string | null;
   user_agent: string | null;
   error_code: string | null;
+  request_body: unknown;
 };
 
 const DEFAULT_SELECTED: CsvColumnKey[] = [
@@ -116,6 +117,7 @@ const AdminEdgeLogs = () => {
     new Set(DEFAULT_SELECTED)
   );
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
@@ -462,6 +464,44 @@ const AdminEdgeLogs = () => {
                   <span className="text-muted-foreground">User-Agent</span>
                   <span className="break-all text-xs">{selectedLog.user_agent ?? "-"}</span>
                 </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    요청 원문 (JSON)
+                  </h4>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    disabled={!selectedLog.request_body}
+                    onClick={async () => {
+                      try {
+                        const text = JSON.stringify(selectedLog.request_body, null, 2);
+                        await navigator.clipboard.writeText(text);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {copied ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    {copied ? "복사됨" : "복사"}
+                  </Button>
+                </div>
+                {selectedLog.request_body ? (
+                  <pre className="max-h-60 overflow-auto rounded-md bg-muted p-3 text-xs font-mono">
+                    {JSON.stringify(selectedLog.request_body, null, 2)}
+                  </pre>
+                ) : (
+                  <p className="text-sm text-muted-foreground">-</p>
+                )}
               </div>
             </div>
           )}

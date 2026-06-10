@@ -25,6 +25,7 @@ serve(async (req) => {
   const userAgent = req.headers.get("user-agent");
   const admin = getAdminClient();
   let rowId: string | null = null;
+  let requestBody: Record<string, unknown> | null = null;
 
   const respond = async (
     status: number,
@@ -40,6 +41,7 @@ serve(async (req) => {
       outcome,
       status_code: status,
       error_code: errorCode ?? null,
+      request_body: requestBody,
     });
     return new Response(JSON.stringify(body), {
       status,
@@ -48,7 +50,8 @@ serve(async (req) => {
   };
 
   try {
-    const { id } = await req.json();
+    requestBody = await req.json();
+    const { id } = requestBody;
     if (!id || typeof id !== "string") {
       return await respond(
         400,
