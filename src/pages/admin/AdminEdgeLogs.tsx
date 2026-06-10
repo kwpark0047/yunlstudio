@@ -554,8 +554,8 @@ const AdminEdgeLogs = () => {
                   </Button>
                 </div>
                 {selectedLog.request_body ? (
-                  <pre className="max-h-60 overflow-auto rounded-md bg-muted p-3 text-xs font-mono">
-                    {JSON.stringify(selectedLog.request_body, null, 2)}
+                  <pre className="max-h-72 overflow-auto rounded-md bg-black/80 p-4 text-xs font-mono leading-relaxed">
+                    <SyntaxHighlightedJson data={selectedLog.request_body} />
                   </pre>
                 ) : (
                   <p className="text-sm text-muted-foreground">-</p>
