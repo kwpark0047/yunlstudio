@@ -16,6 +16,7 @@ export interface LogEntry {
   outcome: RequestOutcome;
   status_code: number;
   error_code?: string | null;
+  request_body?: unknown;
 }
 
 export function extractClientIp(req: Request): string | null {
@@ -47,6 +48,7 @@ export async function logRequest(
       outcome: entry.outcome,
       status_code: entry.status_code,
       error_code: entry.error_code ?? null,
+      request_body: entry.request_body ?? null,
     });
     if (error) {
       console.error(`[audit-log] insert failed: ${error.message}`);
