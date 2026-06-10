@@ -37,7 +37,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarIcon, RotateCcw, FileDown } from "lucide-react";
+import { CalendarIcon, RotateCcw, FileDown, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ENDPOINTS = [
@@ -94,6 +94,7 @@ type LogRow = {
   ip: string | null;
   user_agent: string | null;
   error_code: string | null;
+  request_body: unknown;
 };
 
 const DEFAULT_SELECTED: CsvColumnKey[] = [
@@ -116,6 +117,7 @@ const AdminEdgeLogs = () => {
     new Set(DEFAULT_SELECTED)
   );
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
