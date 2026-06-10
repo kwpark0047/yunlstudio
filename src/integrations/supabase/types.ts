@@ -93,6 +93,7 @@ export type Database = {
           id: string
           ip: string | null
           outcome: string
+          request_body: Json | null
           row_id: string | null
           status_code: number | null
           user_agent: string | null
@@ -104,6 +105,7 @@ export type Database = {
           id?: string
           ip?: string | null
           outcome: string
+          request_body?: Json | null
           row_id?: string | null
           status_code?: number | null
           user_agent?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           id?: string
           ip?: string | null
           outcome?: string
+          request_body?: Json | null
           row_id?: string | null
           status_code?: number | null
           user_agent?: string | null
