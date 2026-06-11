@@ -490,20 +490,106 @@ const AdminEdgeLogs = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-[100px_1fr] gap-y-3 text-sm">
                 <span className="text-muted-foreground">엔드포인트</span>
-                <span className="font-mono">{selectedLog.endpoint}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono">{selectedLog.endpoint}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(selectedLog.endpoint);
+                        setCopiedField("endpoint");
+                        setTimeout(() => setCopiedField((prev) => (prev === "endpoint" ? null : prev)), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {copiedField === "endpoint" ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </Button>
+                </div>
 
                 <span className="text-muted-foreground">결과</span>
-                <span>
+                <div className="flex items-center gap-2">
                   <Badge variant={outcomeVariant(selectedLog.outcome)}>
                     {outcomeLabels[selectedLog.outcome] || selectedLog.outcome}
                   </Badge>
-                </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(selectedLog.outcome);
+                        setCopiedField("outcome");
+                        setTimeout(() => setCopiedField((prev) => (prev === "outcome" ? null : prev)), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {copiedField === "outcome" ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </Button>
+                </div>
 
                 <span className="text-muted-foreground">상태 코드</span>
-                <span>{selectedLog.status_code ?? "-"}</span>
+                <div className="flex items-center gap-2">
+                  <span>{selectedLog.status_code ?? "-"}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(String(selectedLog.status_code ?? "-"));
+                        setCopiedField("status_code");
+                        setTimeout(() => setCopiedField((prev) => (prev === "status_code" ? null : prev)), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {copiedField === "status_code" ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </Button>
+                </div>
 
                 <span className="text-muted-foreground">에러 코드</span>
-                <span className="text-destructive">{selectedLog.error_code ?? "-"}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-destructive">{selectedLog.error_code ?? "-"}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(selectedLog.error_code ?? "-");
+                        setCopiedField("error_code");
+                        setTimeout(() => setCopiedField((prev) => (prev === "error_code" ? null : prev)), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {copiedField === "error_code" ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </Button>
+                </div>
               </div>
 
               <div className="border-t pt-4">
