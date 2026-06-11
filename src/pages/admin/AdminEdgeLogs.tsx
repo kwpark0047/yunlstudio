@@ -176,6 +176,7 @@ const AdminEdgeLogs = () => {
   );
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
