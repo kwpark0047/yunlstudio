@@ -73,7 +73,7 @@ function SyntaxHighlightedJson({ data, level = 0 }: { data: unknown; level?: num
 
   if (typeof data === "object") {
     const entries = Object.entries(data as Record<string, unknown>);
-    if (entries.length === 0) return <span>{}</span>;
+    if (entries.length === 0) return <span>{"{}"}</span>;
     return (
       <span>
         <span className="text-muted-foreground">{"{"}</span>
@@ -177,6 +177,34 @@ const AdminEdgeLogs = () => {
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const copyField = async (field: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      setTimeout(
+        () => setCopiedField((prev) => (prev === field ? null : prev)),
+        2000,
+      );
+    } catch {
+      // ignore clipboard errors (e.g. permissions)
+    }
+  };
+
+  const CopyIconButton = ({ field, value }: { field: string; value: string }) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="h-6 w-6 p-0"
+      onClick={() => copyField(field, value)}
+    >
+      {copiedField === field ? (
+        <Check className="h-3 w-3" />
+      ) : (
+        <Copy className="h-3 w-3" />
+      )}
+    </Button>
+  );
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
@@ -492,26 +520,7 @@ const AdminEdgeLogs = () => {
                 <span className="text-muted-foreground">엔드포인트</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono">{selectedLog.endpoint}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(selectedLog.endpoint);
-                        setCopiedField("endpoint");
-                        setTimeout(() => setCopiedField((prev) => (prev === "endpoint" ? null : prev)), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copiedField === "endpoint" ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </Button>
+                  <CopyIconButton field="endpoint" value={selectedLog.endpoint} />
                 </div>
 
                 <span className="text-muted-foreground">결과</span>
@@ -519,76 +528,25 @@ const AdminEdgeLogs = () => {
                   <Badge variant={outcomeVariant(selectedLog.outcome)}>
                     {outcomeLabels[selectedLog.outcome] || selectedLog.outcome}
                   </Badge>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(selectedLog.outcome);
-                        setCopiedField("outcome");
-                        setTimeout(() => setCopiedField((prev) => (prev === "outcome" ? null : prev)), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copiedField === "outcome" ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </Button>
+                  <CopyIconButton field="outcome" value={selectedLog.outcome} />
                 </div>
 
                 <span className="text-muted-foreground">상태 코드</span>
                 <div className="flex items-center gap-2">
                   <span>{selectedLog.status_code ?? "-"}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(String(selectedLog.status_code ?? "-"));
-                        setCopiedField("status_code");
-                        setTimeout(() => setCopiedField((prev) => (prev === "status_code" ? null : prev)), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copiedField === "status_code" ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </Button>
+                  <CopyIconButton
+                    field="status_code"
+                    value={String(selectedLog.status_code ?? "-")}
+                  />
                 </div>
 
                 <span className="text-muted-foreground">에러 코드</span>
                 <div className="flex items-center gap-2">
                   <span className="text-destructive">{selectedLog.error_code ?? "-"}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(selectedLog.error_code ?? "-");
-                        setCopiedField("error_code");
-                        setTimeout(() => setCopiedField((prev) => (prev === "error_code" ? null : prev)), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copiedField === "error_code" ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </Button>
+                  <CopyIconButton
+                    field="error_code"
+                    value={selectedLog.error_code ?? "-"}
+                  />
                 </div>
               </div>
 
