@@ -43,8 +43,9 @@ describe("SyntaxHighlightedJson", () => {
       <SyntaxHighlightedJson data={{ name: "H&O", count: 2 }} />,
     );
 
-    const keys = Array.from(container.querySelectorAll("span.text-blue-500"))
-      .map((n) => n.textContent);
+    const keys = Array.from(
+      container.querySelectorAll<HTMLSpanElement>("span.text-blue-500"),
+    ).map((n) => n.textContent);
     expect(keys).toEqual(['"name"', '"count"']);
 
     // Structural characters must all be present.
