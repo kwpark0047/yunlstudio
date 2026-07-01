@@ -178,6 +178,34 @@ const AdminEdgeLogs = () => {
   const [copied, setCopied] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
+  const copyField = async (field: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      setTimeout(
+        () => setCopiedField((prev) => (prev === field ? null : prev)),
+        2000,
+      );
+    } catch {
+      // ignore clipboard errors (e.g. permissions)
+    }
+  };
+
+  const CopyIconButton = ({ field, value }: { field: string; value: string }) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="h-6 w-6 p-0"
+      onClick={() => copyField(field, value)}
+    >
+      {copiedField === field ? (
+        <Check className="h-3 w-3" />
+      ) : (
+        <Copy className="h-3 w-3" />
+      )}
+    </Button>
+  );
+
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
     queryFn: async () => {
