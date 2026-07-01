@@ -73,7 +73,7 @@ function SyntaxHighlightedJson({ data, level = 0 }: { data: unknown; level?: num
 
   if (typeof data === "object") {
     const entries = Object.entries(data as Record<string, unknown>);
-    if (entries.length === 0) return <span>{}</span>;
+    if (entries.length === 0) return <span>{"{}"}</span>;
     return (
       <span>
         <span className="text-muted-foreground">{"{"}</span>
