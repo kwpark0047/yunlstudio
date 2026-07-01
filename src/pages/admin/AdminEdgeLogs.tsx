@@ -39,64 +39,10 @@ import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarIcon, RotateCcw, FileDown, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SyntaxHighlightedJson } from "@/components/admin/edge-logs/SyntaxHighlightedJson";
+import { CopyIconButton as CopyIconButtonBase } from "@/components/admin/edge-logs/CopyIconButton";
 
-/* ── JSON syntax-highlighter component ─────────────────────── */
-
-const INDENT = "  ";
-
-function SyntaxHighlightedJson({ data, level = 0 }: { data: unknown; level?: number }) {
-  if (data === null) return <span className="text-purple-500">null</span>;
-  if (typeof data === "boolean") return <span className="text-purple-500">{String(data)}</span>;
-  if (typeof data === "number") return <span className="text-orange-500">{data}</span>;
-  if (typeof data === "string")
-    return <span className="text-emerald-500">"{data}"</span>;
-
-  if (Array.isArray(data)) {
-    if (data.length === 0) return <span>[]</span>;
-    return (
-      <span>
-        <span className="text-muted-foreground">{"["}</span>
-        {"\n"}
-        {data.map((item, i) => (
-          <span key={i}>
-            {INDENT.repeat(level + 1)}
-            <SyntaxHighlightedJson data={item} level={level + 1} />
-            {i < data.length - 1 && <span className="text-muted-foreground">,</span>}
-            {"\n"}
-          </span>
-        ))}
-        {INDENT.repeat(level)}
-        <span className="text-muted-foreground">{"]"}</span>
-      </span>
-    );
-  }
-
-  if (typeof data === "object") {
-    const entries = Object.entries(data as Record<string, unknown>);
-    if (entries.length === 0) return <span>{"{}"}</span>;
-    return (
-      <span>
-        <span className="text-muted-foreground">{"{"}</span>
-        {"\n"}
-        {entries.map(([key, value], i) => (
-          <span key={key}>
-            {INDENT.repeat(level + 1)}
-            <span className="text-blue-500">"{key}"</span>
-            <span className="text-muted-foreground">: </span>
-            <SyntaxHighlightedJson data={value} level={level + 1} />
-            {i < entries.length - 1 && <span className="text-muted-foreground">,</span>}
-            {"\n"}
-          </span>
-        ))}
-        {INDENT.repeat(level)}
-        <span className="text-muted-foreground">{"}"}</span>
-      </span>
-    );
-  }
-
-  return <span>{String(data)}</span>;
-}
-
+/* ── SyntaxHighlightedJson lives in components/admin/edge-logs/ ── */
 
 const ENDPOINTS = [
   { value: "all", label: "전체" },
@@ -192,18 +138,11 @@ const AdminEdgeLogs = () => {
   };
 
   const CopyIconButton = ({ field, value }: { field: string; value: string }) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="h-6 w-6 p-0"
-      onClick={() => copyField(field, value)}
-    >
-      {copiedField === field ? (
-        <Check className="h-3 w-3" />
-      ) : (
-        <Copy className="h-3 w-3" />
-      )}
-    </Button>
+    <CopyIconButtonBase
+      value={value}
+      copied={copiedField === field}
+      onCopy={(v) => copyField(field, v)}
+    />
   );
 
   const { data: logs = [], isLoading } = useQuery({
