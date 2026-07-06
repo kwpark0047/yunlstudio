@@ -15,16 +15,14 @@ export default defineTool({
     );
     const { data, error } = await supabase
       .from("studio_content")
-      .select("*")
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .select("section_key, title, content, image_url, sort_order")
+      .order("sort_order", { ascending: true });
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { studio: data },
+      structuredContent: { sections: data ?? [] },
     };
   },
 });

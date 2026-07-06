@@ -115,13 +115,13 @@ var get_studio_info_default = defineTool4({
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
-    const { data, error } = await supabase.from("studio_content").select("*").order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    const { data, error } = await supabase.from("studio_content").select("section_key, title, content, image_url, sort_order").order("sort_order", { ascending: true });
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { studio: data }
+      structuredContent: { sections: data ?? [] }
     };
   }
 });
