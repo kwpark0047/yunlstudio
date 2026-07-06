@@ -525,29 +525,17 @@ const AdminEdgeLogs = () => {
                   <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     요청 원문 (JSON)
                   </h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 gap-1 text-xs"
+                  <CopyIconButton
+                    field="request_body"
+                    value={
+                      selectedLog.request_body
+                        ? JSON.stringify(selectedLog.request_body, null, 2)
+                        : ""
+                    }
+                    label="복사"
                     disabled={!selectedLog.request_body}
-                    onClick={async () => {
-                      try {
-                        const text = JSON.stringify(selectedLog.request_body, null, 2);
-                        await navigator.clipboard.writeText(text);
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copied ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    {copied ? "복사됨" : "복사"}
-                  </Button>
+                  />
+
                 </div>
                 {selectedLog.request_body ? (
                   <pre className="max-h-72 overflow-auto rounded-md bg-black/80 p-4 text-xs font-mono leading-relaxed">
