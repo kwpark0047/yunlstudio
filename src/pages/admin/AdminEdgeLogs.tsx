@@ -37,7 +37,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarIcon, RotateCcw, FileDown, Copy, Check } from "lucide-react";
+import { CalendarIcon, RotateCcw, FileDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SyntaxHighlightedJson } from "@/components/admin/edge-logs/SyntaxHighlightedJson";
 import { CopyIconButton as CopyIconButtonBase } from "@/components/admin/edge-logs/CopyIconButton";
