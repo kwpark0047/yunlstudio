@@ -50,18 +50,18 @@ var list_artworks_default = defineTool2({
   description: "List gallery artworks from Yeon Studio, optionally filtered by category.",
   inputSchema: {
     limit: z2.number().int().min(1).max(50).default(12).describe("Max number of artworks to return (1-50)."),
-    category_slug: z2.string().optional().describe("Filter by gallery category slug.")
+    category_name: z2.string().optional().describe("Filter by gallery category name.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit, category_slug }) => {
+  handler: async ({ limit, category_name }) => {
     const supabase = createClient2(
       process.env.SUPABASE_URL,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
-    let query = supabase.from("gallery_artworks").select("id, title, description, image_url, price, is_sold, created_at, gallery_categories(slug, name)").order("created_at", { ascending: false }).limit(limit ?? 12);
-    if (category_slug) {
-      query = query.eq("gallery_categories.slug", category_slug);
+    let query = supabase.from("gallery_artworks").select("id, title, description, image_url, price, is_sold, created_at, gallery_categories(name)").order("created_at", { ascending: false }).limit(limit ?? 12);
+    if (category_name) {
+      query = query.eq("gallery_categories.name", category_name);
     }
     const { data, error } = await query;
     if (error) {

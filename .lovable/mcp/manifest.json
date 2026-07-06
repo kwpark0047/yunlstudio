@@ -64,9 +64,9 @@
               "default": 12,
               "description": "Max number of artworks to return (1-50)."
             },
-            "category_slug": {
+            "category_name": {
               "type": "string",
-              "description": "Filter by gallery category slug."
+              "description": "Filter by gallery category name."
             }
           },
           "additionalProperties": false,
