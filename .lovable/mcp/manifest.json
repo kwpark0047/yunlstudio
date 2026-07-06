@@ -30,14 +30,6 @@
               "maximum": 50,
               "default": 10,
               "description": "Max number of posts to return (1-50)."
-            },
-            "category": {
-              "type": "string",
-              "enum": [
-                "notice",
-                "news"
-              ],
-              "description": "Filter by category."
             }
           },
           "additionalProperties": false,
