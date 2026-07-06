@@ -121,7 +121,6 @@ const AdminEdgeLogs = () => {
     new Set(DEFAULT_SELECTED)
   );
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
-  const [copied, setCopied] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const copyField = async (field: string, value: string) => {
@@ -137,13 +136,26 @@ const AdminEdgeLogs = () => {
     }
   };
 
-  const CopyIconButton = ({ field, value }: { field: string; value: string }) => (
+  const CopyIconButton = ({
+    field,
+    value,
+    disabled,
+    label,
+  }: {
+    field: string;
+    value: string;
+    disabled?: boolean;
+    label?: string;
+  }) => (
     <CopyIconButtonBase
       value={value}
       copied={copiedField === field}
       onCopy={(v) => copyField(field, v)}
+      disabled={disabled}
+      label={label}
     />
   );
+
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
