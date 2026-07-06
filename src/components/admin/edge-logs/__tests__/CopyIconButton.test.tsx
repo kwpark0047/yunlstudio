@@ -36,4 +36,51 @@ describe("CopyIconButton", () => {
     fireEvent.click(screen.getByRole("button"));
     expect(onCopy).toHaveBeenCalledWith("42");
   });
+
+  it("shows a brief preview of the copied value when copied", () => {
+    render(<CopyIconButton value="copied-value" copied={true} onCopy={() => {}} />);
+    const preview = screen.getByTestId("copy-preview");
+    expect(preview).toHaveTextContent("copied-value");
+    expect(preview).toHaveAttribute("role", "status");
+  });
+
+  it("hides the preview when not copied", () => {
+    render(<CopyIconButton value="hidden" copied={false} onCopy={() => {}} />);
+    expect(screen.queryByTestId("copy-preview")).toBeNull();
+  });
+
+  it("truncates long clipboard values in the preview", () => {
+    const longValue = "a".repeat(120);
+    render(
+      <CopyIconButton value={longValue} copied={true} onCopy={() => {}} previewMaxLength={40} />,
+    );
+    const preview = screen.getByTestId("copy-preview");
+    expect(preview.textContent).toHaveLength(41); // 40 chars + "…"
+    expect(preview.textContent).toMatch(/…$/);
+
+  });
+
+  it("renders with a visible label and icon when label is provided", () => {
+    const onCopy = vi.fn();
+    render(<CopyIconButton value="v" copied={false} onCopy={onCopy} label="복사" />);
+
+    expect(screen.getByText("복사")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button"));
+    expect(onCopy).toHaveBeenCalledWith("v");
+  });
+
+  it("shows '복사됨' label and preview when copied with a label", () => {
+    render(
+      <CopyIconButton value="json preview" copied={true} onCopy={() => {}} label="복사" />,
+    );
+    expect(screen.getByText("복사됨")).toBeInTheDocument();
+    expect(screen.getByTestId("copy-preview")).toHaveTextContent("json preview");
+  });
+
+  it("does not fire onCopy when disabled", () => {
+    const onCopy = vi.fn();
+    render(<CopyIconButton value="v" copied={false} onCopy={onCopy} disabled />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(onCopy).not.toHaveBeenCalled();
+  });
 });

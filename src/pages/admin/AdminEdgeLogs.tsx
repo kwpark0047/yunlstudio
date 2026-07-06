@@ -37,7 +37,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarIcon, RotateCcw, FileDown, Copy, Check } from "lucide-react";
+import { CalendarIcon, RotateCcw, FileDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SyntaxHighlightedJson } from "@/components/admin/edge-logs/SyntaxHighlightedJson";
 import { CopyIconButton as CopyIconButtonBase } from "@/components/admin/edge-logs/CopyIconButton";
@@ -121,7 +121,6 @@ const AdminEdgeLogs = () => {
     new Set(DEFAULT_SELECTED)
   );
   const [selectedLog, setSelectedLog] = useState<LogRow | null>(null);
-  const [copied, setCopied] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const copyField = async (field: string, value: string) => {
@@ -137,13 +136,26 @@ const AdminEdgeLogs = () => {
     }
   };
 
-  const CopyIconButton = ({ field, value }: { field: string; value: string }) => (
+  const CopyIconButton = ({
+    field,
+    value,
+    disabled,
+    label,
+  }: {
+    field: string;
+    value: string;
+    disabled?: boolean;
+    label?: string;
+  }) => (
     <CopyIconButtonBase
       value={value}
       copied={copiedField === field}
       onCopy={(v) => copyField(field, v)}
+      disabled={disabled}
+      label={label}
     />
   );
+
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["admin-edge-logs", startDate, endDate, endpoint, outcome],
@@ -513,29 +525,17 @@ const AdminEdgeLogs = () => {
                   <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     요청 원문 (JSON)
                   </h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 gap-1 text-xs"
+                  <CopyIconButton
+                    field="request_body"
+                    value={
+                      selectedLog.request_body
+                        ? JSON.stringify(selectedLog.request_body, null, 2)
+                        : ""
+                    }
+                    label="복사"
                     disabled={!selectedLog.request_body}
-                    onClick={async () => {
-                      try {
-                        const text = JSON.stringify(selectedLog.request_body, null, 2);
-                        await navigator.clipboard.writeText(text);
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 2000);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                  >
-                    {copied ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    {copied ? "복사됨" : "복사"}
-                  </Button>
+                  />
+
                 </div>
                 {selectedLog.request_body ? (
                   <pre className="max-h-72 overflow-auto rounded-md bg-black/80 p-4 text-xs font-mono leading-relaxed">
