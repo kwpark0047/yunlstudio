@@ -56,7 +56,8 @@ describe("CopyIconButton", () => {
     );
     const preview = screen.getByTestId("copy-preview");
     expect(preview.textContent).toHaveLength(41); // 40 chars + "…"
-    expect(preview.textContent).toEndWith("…");
+    expect(preview.textContent).toMatch(/…$/);
+
   });
 
   it("renders with a visible label and icon when label is provided", () => {
