@@ -297,6 +297,42 @@ export type Database = {
         }
         Relationships: []
       }
+      program_sessions: {
+        Row: {
+          capacity: number
+          created_at: string
+          end_time: string | null
+          id: string
+          is_active: boolean
+          notes: string | null
+          session_date: string
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          session_date: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          session_date?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reservations: {
         Row: {
           artwork_size: string
@@ -305,9 +341,12 @@ export type Database = {
           id: string
           message: string | null
           name: string
+          participants: number
           phone: string
           preferred_date: string | null
+          session_id: string | null
           status: string
+          user_id: string | null
         }
         Insert: {
           artwork_size?: string
@@ -316,9 +355,12 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
+          participants?: number
           phone: string
           preferred_date?: string | null
+          session_id?: string | null
           status?: string
+          user_id?: string | null
         }
         Update: {
           artwork_size?: string
@@ -327,11 +369,22 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
+          participants?: number
           phone?: string
           preferred_date?: string | null
+          session_id?: string | null
           status?: string
+          user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reservations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "program_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {
@@ -455,6 +508,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_available_sessions: {
+        Args: { from_date?: string }
+        Returns: {
+          booked: number
+          capacity: number
+          end_time: string
+          id: string
+          notes: string
+          remaining: number
+          session_date: string
+          start_time: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

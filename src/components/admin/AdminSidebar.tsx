@@ -9,6 +9,7 @@ import {
   CalendarCheck,
   Megaphone,
   Activity,
+  CalendarPlus,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,6 +31,7 @@ const menuItems = [
   { title: "갤러리 관리", url: "/admin/gallery", icon: Image },
   { title: "게시판 관리", url: "/admin/posts", icon: Newspaper },
   { title: "공지 배너 관리", url: "/admin/announcements", icon: Megaphone },
+  { title: "프로그램 세션", url: "/admin/sessions", icon: CalendarPlus },
   { title: "예약/문의 관리", url: "/admin/reservations", icon: CalendarCheck },
 ];
 
