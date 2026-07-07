@@ -14,6 +14,7 @@ import ArtworkDetail from "./pages/ArtworkDetail";
 import Board from "./pages/Board";
 import BoardDetail from "./pages/BoardDetail";
 import Program from "./pages/Program";
+import MyReservations from "./pages/MyReservations";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/admin/AdminLayout";
@@ -26,6 +27,7 @@ import AdminTheme from "./pages/admin/AdminTheme";
 import AdminReservations from "./pages/admin/AdminReservations";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminEdgeLogs from "./pages/admin/AdminEdgeLogs";
+import AdminSessions from "./pages/admin/AdminSessions";
 
 const ParticleBackground = lazy(() => import("@/components/background/ParticleBackground"));
 
@@ -51,6 +53,7 @@ const App = () => (
             <Route path="/board" element={<Board />} />
             <Route path="/board/:id" element={<BoardDetail />} />
             <Route path="/program" element={<Program />} />
+            <Route path="/my-reservations" element={<MyReservations />} />
             <Route
               path="/admin"
               element={
@@ -66,6 +69,7 @@ const App = () => (
               <Route path="roles" element={<AdminRoles />} />
               <Route path="theme" element={<AdminTheme />} />
               <Route path="reservations" element={<AdminReservations />} />
+              <Route path="sessions" element={<AdminSessions />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
               <Route path="edge-logs" element={<AdminEdgeLogs />} />
             </Route>
