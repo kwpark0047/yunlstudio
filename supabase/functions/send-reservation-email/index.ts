@@ -59,7 +59,7 @@ serve(async (req) => {
 
     const { data: row, error: fetchError } = await admin
       .from("reservations")
-      .select("name, phone, email, preferred_date, artwork_size, message")
+      .select("name, phone, email, preferred_date, artwork_size, message, participants, session_id, program_sessions(session_date, start_time, end_time, notes)")
       .eq("id", id)
       .maybeSingle();
 
@@ -73,7 +73,13 @@ serve(async (req) => {
       );
     }
 
-    const { name, phone, email, preferred_date, artwork_size, message } = row;
+    const { name, phone, email, preferred_date, artwork_size, message, participants } = row as any;
+    const session = (row as any).program_sessions as
+      | { session_date: string; start_time: string; end_time: string | null; notes: string | null }
+      | null;
+    const sessionLabel = session
+      ? `${session.session_date} ${String(session.start_time).slice(0, 5)}${session.end_time ? ` – ${String(session.end_time).slice(0, 5)}` : ""}`
+      : preferred_date || "일정 협의";
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -91,11 +97,27 @@ serve(async (req) => {
           <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">이름</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(name)}</td></tr>
           <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">연락처</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(phone)}</td></tr>
           ${email ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">이메일</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(email)}</td></tr>` : ""}
-          ${preferred_date ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">희망 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(preferred_date)}</td></tr>` : ""}
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">예약 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(sessionLabel)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">인원</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(String(participants ?? 1))}명</td></tr>
           <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">작품 크기</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(artwork_size)}</td></tr>
           ${message ? `<tr><td style="padding: 10px 0; font-weight: 600; vertical-align: top;">요청사항</td><td style="padding: 10px 0; white-space: pre-wrap;">${safeHtml(message)}</td></tr>` : ""}
         </table>
         <p style="margin-top: 24px; font-size: 12px; color: #999;">연 스튜디오 예약 시스템에서 자동 발송된 메일입니다.</p>
+      </div>
+    `;
+
+    const userHtml = `
+      <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
+        <h2 style="margin: 0 0 16px; font-size: 20px; color: #1a1a1a;">✨ 예약이 접수되었습니다</h2>
+        <p style="color: #444; line-height: 1.6;">${safeHtml(name)}님, 연 스튜디오 테라코타 체험 예약을 신청해 주셔서 감사합니다. 아래 내용으로 접수되었으며, 확정 안내를 곧 드리겠습니다.</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333; margin-top: 16px;">
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">예약 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(sessionLabel)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">인원</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(String(participants ?? 1))}명</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">작품 크기</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(artwork_size)}</td></tr>
+          ${message ? `<tr><td style="padding: 10px 0; font-weight: 600; vertical-align: top;">요청사항</td><td style="padding: 10px 0; white-space: pre-wrap;">${safeHtml(message)}</td></tr>` : ""}
+        </table>
+        <p style="margin-top: 24px; font-size: 13px; color: #666;">예약 내역은 사이트에 로그인 후 <b>내 예약</b> 페이지에서 확인·취소할 수 있습니다.</p>
+        <p style="margin-top: 12px; font-size: 12px; color: #999;">연 스튜디오</p>
       </div>
     `;
 
@@ -125,6 +147,27 @@ serve(async (req) => {
     }
 
     await emailRes.text();
+
+    // Send confirmation to user (best-effort)
+    if (email) {
+      try {
+        await fetch("https://api.lovable.dev/v1/emails/send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          },
+          body: JSON.stringify({
+            to: email,
+            subject: "[연 스튜디오] 체험 예약이 접수되었습니다",
+            html: userHtml,
+            purpose: "transactional",
+          }),
+        });
+      } catch (e) {
+        console.warn(`[${ENDPOINT}] user confirmation email failed`, e);
+      }
+    }
 
     return await respond(200, { success: true }, "success");
   } catch (error) {
