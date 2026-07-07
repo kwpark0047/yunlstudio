@@ -5,8 +5,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Helmet } from "react-helmet-async";
 import { Palette, Package, DollarSign, GraduationCap } from "lucide-react";
-import ReservationForm from "@/components/program/ReservationForm";
 import InquiryForm from "@/components/program/InquiryForm";
+import SessionBooking from "@/components/program/SessionBooking";
 import terracottaClass from "@/assets/terracotta-class.jpg";
 import terracottaArtworks from "@/assets/terracotta-artworks.jpg";
 
@@ -310,10 +310,12 @@ const Program = () => {
             지금 바로 체험을 신청하세요
           </h2>
           <p className="max-w-md text-muted-foreground">
-            특별한 테라코타 체험으로 나만의 작품을 만들어보세요
+            원하는 날짜와 시간을 선택하고 바로 예약하세요. 잔여 자리가 실시간으로 표시됩니다.
           </p>
-          <div className="flex flex-col gap-4 sm:flex-row">
-            <ReservationForm />
+          <div className="w-full">
+            <SessionBooking />
+          </div>
+          <div className="pt-4">
             <InquiryForm />
           </div>
         </div>
