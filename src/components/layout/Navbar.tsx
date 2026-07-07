@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, LogIn, LogOut, Settings } from "lucide-react";
+import { Menu, LogIn, LogOut, Settings, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
@@ -52,6 +52,10 @@ const Navbar = () => {
           </ul>
           {user ? (
             <div className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" onClick={() => navigate("/my-reservations")}>
+                <CalendarCheck className="mr-1 h-4 w-4" />
+                내 예약
+              </Button>
               {isAdmin && (
                 <Button variant="ghost" size="sm" onClick={() => navigate("/admin")}>
                   <Settings className="mr-1 h-4 w-4" />
@@ -96,13 +100,23 @@ const Navbar = () => {
               ))}
               <div className="border-t border-border pt-4">
                 {user ? (
-                  <button
-                    onClick={() => { handleSignOut(); setOpen(false); }}
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    로그아웃
-                  </button>
+                  <div className="flex flex-col gap-4">
+                    <Link
+                      to="/my-reservations"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <CalendarCheck className="h-4 w-4" />
+                      내 예약
+                    </Link>
+                    <button
+                      onClick={() => { handleSignOut(); setOpen(false); }}
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      로그아웃
+                    </button>
+                  </div>
                 ) : (
                   <Link
                     to="/auth"
