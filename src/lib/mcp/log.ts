@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 type ToolResult = {
-  content?: Array<{ type: string; text?: string }>;
+  content?: Array<{ type: "text"; text: string }>;
   structuredContent?: unknown;
   isError?: boolean;
 };
