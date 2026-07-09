@@ -237,6 +237,39 @@ export type Database = {
         }
         Relationships: []
       }
+      mcp_tool_logs: {
+        Row: {
+          created_at: string
+          duration_ms: number | null
+          error_message: string | null
+          id: string
+          input: Json | null
+          is_error: boolean
+          output: Json | null
+          tool_name: string
+        }
+        Insert: {
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          input?: Json | null
+          is_error?: boolean
+          output?: Json | null
+          tool_name: string
+        }
+        Update: {
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          input?: Json | null
+          is_error?: boolean
+          output?: Json | null
+          tool_name?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           author_id: string
