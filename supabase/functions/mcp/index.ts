@@ -6,11 +6,62 @@
 import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
 
 // src/lib/mcp/tools/list-posts.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.0";
 import { z } from "npm:zod@^3.25.76";
-function anonClient() {
+
+// src/lib/mcp/log.ts
+import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
+function adminClient() {
   return createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  );
+}
+async function insertLog(entry) {
+  try {
+    const supabase = adminClient();
+    await supabase.from("mcp_tool_logs").insert(entry);
+  } catch (e) {
+    console.error(
+      `[mcp-log] failed for ${entry.tool_name}: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+}
+function withLogging(toolName, handler) {
+  return async (input) => {
+    const startedAt = Date.now();
+    try {
+      const result = await handler(input);
+      const errText = result?.isError ? result.content?.find((c) => c.type === "text")?.text ?? null : null;
+      await insertLog({
+        tool_name: toolName,
+        input: input ?? {},
+        output: result?.structuredContent ?? result?.content ?? null,
+        is_error: Boolean(result?.isError),
+        error_message: errText,
+        duration_ms: Date.now() - startedAt
+      });
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await insertLog({
+        tool_name: toolName,
+        input: input ?? {},
+        output: null,
+        is_error: true,
+        error_message: message,
+        duration_ms: Date.now() - startedAt
+      });
+      throw err;
+    }
+  };
+}
+
+// src/lib/mcp/tools/list-posts.ts
+function anonClient() {
+  return createClient2(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } }
@@ -24,7 +75,7 @@ var list_posts_default = defineTool({
     limit: z.number().int().min(1).max(50).default(10).describe("Max number of posts to return (1-50).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }) => {
+  handler: withLogging("list_posts", async ({ limit }) => {
     const supabase = anonClient();
     const { data, error } = await supabase.from("posts").select("id, title, author_name, created_at, views").order("created_at", { ascending: false }).limit(limit ?? 10);
     if (error) {
@@ -34,11 +85,11 @@ var list_posts_default = defineTool({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { posts: data ?? [] }
     };
-  }
+  })
 });
 
 // src/lib/mcp/tools/list-artworks.ts
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.95.3";
+import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.0";
 import { z as z2 } from "npm:zod@^3.25.76";
 var list_artworks_default = defineTool2({
@@ -50,8 +101,8 @@ var list_artworks_default = defineTool2({
     category_name: z2.string().optional().describe("Filter by gallery category name.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit, category_name }) => {
-    const supabase = createClient2(
+  handler: withLogging("list_artworks", async ({ limit, category_name }) => {
+    const supabase = createClient3(
       process.env.SUPABASE_URL,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
@@ -68,11 +119,11 @@ var list_artworks_default = defineTool2({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { artworks: data ?? [] }
     };
-  }
+  })
 });
 
 // src/lib/mcp/tools/list-announcements.ts
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.95.3";
+import { createClient as createClient4 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
 var list_announcements_default = defineTool3({
   name: "list_announcements",
@@ -80,8 +131,8 @@ var list_announcements_default = defineTool3({
   description: "Return currently active site-wide announcement banners.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
-    const supabase = createClient3(
+  handler: withLogging("list_announcements", async () => {
+    const supabase = createClient4(
       process.env.SUPABASE_URL,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
@@ -94,11 +145,11 @@ var list_announcements_default = defineTool3({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { announcements: data ?? [] }
     };
-  }
+  })
 });
 
 // src/lib/mcp/tools/get-studio-info.ts
-import { createClient as createClient4 } from "npm:@supabase/supabase-js@^2.95.3";
+import { createClient as createClient5 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.0";
 var get_studio_info_default = defineTool4({
   name: "get_studio_info",
@@ -106,8 +157,8 @@ var get_studio_info_default = defineTool4({
   description: "Return the current Yeon Studio introduction content (about, philosophy, artist statement).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
-    const supabase = createClient4(
+  handler: withLogging("get_studio_info", async () => {
+    const supabase = createClient5(
       process.env.SUPABASE_URL,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
@@ -120,7 +171,7 @@ var get_studio_info_default = defineTool4({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { sections: data ?? [] }
     };
-  }
+  })
 });
 
 // src/lib/mcp/index.ts

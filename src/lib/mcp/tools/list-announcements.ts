@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
+import { withLogging } from "../log";
 
 export default defineTool({
   name: "list_announcements",
@@ -7,7 +8,7 @@ export default defineTool({
   description: "Return currently active site-wide announcement banners.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
+  handler: withLogging<Record<string, never>>("list_announcements", async () => {
     const supabase = createClient(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY!,
@@ -25,5 +26,5 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { announcements: data ?? [] },
     };
-  },
+  }),
 });

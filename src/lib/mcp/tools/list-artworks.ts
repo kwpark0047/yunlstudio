@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { withLogging } from "../log";
 
 export default defineTool({
   name: "list_artworks",
@@ -11,7 +12,7 @@ export default defineTool({
     category_name: z.string().optional().describe("Filter by gallery category name."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit, category_name }) => {
+  handler: withLogging<{ limit?: number; category_name?: string }>("list_artworks", async ({ limit, category_name }) => {
     const supabase = createClient(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY!,
@@ -33,5 +34,5 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { artworks: data ?? [] },
     };
-  },
+  }),
 });

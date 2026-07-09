@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
+import { withLogging } from "../log";
 
 export default defineTool({
   name: "get_studio_info",
@@ -7,7 +8,7 @@ export default defineTool({
   description: "Return the current Yeon Studio introduction content (about, philosophy, artist statement).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
+  handler: withLogging<Record<string, never>>("get_studio_info", async () => {
     const supabase = createClient(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY!,
@@ -24,5 +25,5 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { sections: data ?? [] },
     };
-  },
+  }),
 });
