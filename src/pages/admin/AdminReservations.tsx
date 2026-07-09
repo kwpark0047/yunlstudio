@@ -71,6 +71,15 @@ const AdminReservations = () => {
         .update({ status })
         .eq("id", id);
       if (error) throw error;
+      if (status === "cancelled") {
+        try {
+          await supabase.functions.invoke("send-reservation-email", {
+            body: { id, type: "cancelled" },
+          });
+        } catch (e) {
+          console.warn("cancellation email failed", e);
+        }
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-reservations"] });
