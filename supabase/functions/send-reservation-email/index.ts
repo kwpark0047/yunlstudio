@@ -51,11 +51,12 @@ serve(async (req) => {
 
   try {
     requestBody = await req.json();
-    const { id } = requestBody;
+    const { id, type } = requestBody as { id?: unknown; type?: unknown };
     if (!id || typeof id !== "string") {
       return await respond(400, { error: "잘못된 요청입니다." }, "bad_request", "missing_id");
     }
     rowId = id;
+    const emailType: "created" | "cancelled" = type === "cancelled" ? "cancelled" : "created";
 
     const { data: row, error: fetchError } = await admin
       .from("reservations")
@@ -90,7 +91,19 @@ serve(async (req) => {
     const safeHtml = (str: string) =>
       String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-    const htmlBody = `
+    const htmlBody = emailType === "cancelled" ? `
+      <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
+        <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">🗓 예약이 취소되었습니다</h2>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333;">
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">이름</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(name)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">연락처</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(phone)}</td></tr>
+          ${email ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">이메일</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(email)}</td></tr>` : ""}
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">예약 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(sessionLabel)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">인원</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(String(participants ?? 1))}명</td></tr>
+        </table>
+        <p style="margin-top: 24px; font-size: 12px; color: #999;">연 스튜디오 예약 시스템에서 자동 발송된 메일입니다.</p>
+      </div>
+    ` : `
       <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
         <h2 style="margin: 0 0 24px; font-size: 20px; color: #1a1a1a;">🎨 새 체험 예약이 접수되었습니다</h2>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333;">
@@ -106,7 +119,19 @@ serve(async (req) => {
       </div>
     `;
 
-    const userHtml = `
+    const userHtml = emailType === "cancelled" ? `
+      <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
+        <h2 style="margin: 0 0 16px; font-size: 20px; color: #1a1a1a;">예약이 취소되었습니다</h2>
+        <p style="color: #444; line-height: 1.6;">${safeHtml(name)}님, 아래 예약이 정상적으로 취소되었습니다. 다시 방문해 주시길 기다리겠습니다.</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333; margin-top: 16px;">
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; width: 100px;">예약 일시</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(sessionLabel)}</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">인원</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(String(participants ?? 1))}명</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600;">작품 크기</td><td style="padding: 10px 0; border-bottom: 1px solid #eee;">${safeHtml(artwork_size)}</td></tr>
+        </table>
+        <p style="margin-top: 24px; font-size: 13px; color: #666;">새로 예약을 원하시면 프로그램 페이지에서 다시 신청해 주세요.</p>
+        <p style="margin-top: 12px; font-size: 12px; color: #999;">연 스튜디오</p>
+      </div>
+    ` : `
       <div style="font-family: 'Noto Sans KR', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; background: #ffffff;">
         <h2 style="margin: 0 0 16px; font-size: 20px; color: #1a1a1a;">✨ 예약이 접수되었습니다</h2>
         <p style="color: #444; line-height: 1.6;">${safeHtml(name)}님, 연 스튜디오 테라코타 체험 예약을 신청해 주셔서 감사합니다. 아래 내용으로 접수되었으며, 확정 안내를 곧 드리겠습니다.</p>
@@ -121,6 +146,13 @@ serve(async (req) => {
       </div>
     `;
 
+    const adminSubject = emailType === "cancelled"
+      ? `[연 스튜디오] 예약 취소 - ${String(name).replace(/[\r\n]/g, " ").slice(0, 80)}`
+      : `[연 스튜디오] 새 체험 예약 - ${String(name).replace(/[\r\n]/g, " ").slice(0, 80)}`;
+    const userSubject = emailType === "cancelled"
+      ? "[연 스튜디오] 예약이 취소되었습니다"
+      : "[연 스튜디오] 체험 예약이 접수되었습니다";
+
     const emailRes = await fetch("https://api.lovable.dev/v1/emails/send", {
       method: "POST",
       headers: {
@@ -129,7 +161,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         to: ADMIN_EMAIL,
-        subject: `[연 스튜디오] 새 체험 예약 - ${String(name).replace(/[\r\n]/g, " ").slice(0, 80)}`,
+        subject: adminSubject,
         html: htmlBody,
         purpose: "transactional",
       }),
@@ -159,7 +191,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             to: email,
-            subject: "[연 스튜디오] 체험 예약이 접수되었습니다",
+            subject: userSubject,
             html: userHtml,
             purpose: "transactional",
           }),
