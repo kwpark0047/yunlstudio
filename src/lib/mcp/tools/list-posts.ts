@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { withLogging } from "../log";
 
 function anonClient() {
   return createClient(
@@ -18,7 +19,7 @@ export default defineTool({
     limit: z.number().int().min(1).max(50).default(10).describe("Max number of posts to return (1-50)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }) => {
+  handler: withLogging<{ limit?: number }>("list_posts", async ({ limit }) => {
     const supabase = anonClient();
     const { data, error } = await supabase
       .from("posts")
@@ -32,5 +33,5 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       structuredContent: { posts: data ?? [] },
     };
-  },
+  }),
 });
