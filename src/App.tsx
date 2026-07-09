@@ -29,6 +29,7 @@ import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminEdgeLogs from "./pages/admin/AdminEdgeLogs";
 import AdminSessions from "./pages/admin/AdminSessions";
 import AdminMcpLogs from "./pages/admin/AdminMcpLogs";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const ParticleBackground = lazy(() => import("@/components/background/ParticleBackground"));
 
@@ -48,6 +49,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/gallery/:id" element={<ArtworkDetail />} />

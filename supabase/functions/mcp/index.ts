@@ -3,7 +3,7 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
 
 // src/lib/mcp/tools/list-posts.ts
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.95.3";
@@ -175,11 +175,16 @@ var get_studio_info_default = defineTool4({
 });
 
 // src/lib/mcp/index.ts
+var projectRef = "zupylpcohadglwtqbyxs";
 var mcp_default = defineMcp({
   name: "yeon-studio-mcp",
   title: "Yeon Studio",
   version: "0.1.0",
   instructions: "Read-only tools for Yeon Studio (\uC5F0 \uC2A4\uD29C\uB514\uC624). Use list_posts for notices/news, list_artworks for gallery items, list_announcements for active banners, and get_studio_info for studio introduction content.",
+  auth: auth.oauth.issuer({
+    issuer: `https://${projectRef}.supabase.co/auth/v1`,
+    acceptedAudiences: "authenticated"
+  }),
   tools: [list_posts_default, list_artworks_default, list_announcements_default, get_studio_info_default]
 });
 
