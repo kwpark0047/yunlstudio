@@ -142,6 +142,9 @@ serve(async (req) => {
   const adminSummary: Array<{ name: string; phone: string; participants: number; sessionLabel: string }> = [];
 
   for (const r of due) {
+    let outcomeStatus: "sent" | "skipped_no_email" | "failed" = "sent";
+    let outcomeError: string | null = null;
+
     if (r.email) {
       try {
         const res = await fetch("https://api.lovable.dev/v1/emails/send", {
@@ -160,17 +163,25 @@ serve(async (req) => {
         if (!res.ok) {
           const t = await res.text().catch(() => "");
           console.error(`[${ENDPOINT}] user email failed [${res.status}]: ${t.slice(0, 200)}`);
-          continue;
+          outcomeStatus = "failed";
+          outcomeError = `HTTP ${res.status}: ${t.slice(0, 200)}`;
         }
       } catch (e) {
         console.error(`[${ENDPOINT}] user email threw`, e);
-        continue;
+        outcomeStatus = "failed";
+        outcomeError = e instanceof Error ? e.message.slice(0, 200) : String(e).slice(0, 200);
       }
+    } else {
+      outcomeStatus = "skipped_no_email";
     }
 
     const { error: markError } = await admin
       .from("reservations")
-      .update({ reminder_sent_at: new Date().toISOString() })
+      .update({
+        reminder_sent_at: new Date().toISOString(),
+        reminder_status: outcomeStatus,
+        reminder_error: outcomeError,
+      })
       .eq("id", r.id)
       .is("reminder_sent_at", null);
     if (markError) {
@@ -178,13 +189,15 @@ serve(async (req) => {
       continue;
     }
 
-    sent += 1;
-    adminSummary.push({
-      name: r.name,
-      phone: r.phone,
-      participants: r.participants,
-      sessionLabel: r.sessionLabel,
-    });
+    if (outcomeStatus === "sent") {
+      sent += 1;
+      adminSummary.push({
+        name: r.name,
+        phone: r.phone,
+        participants: r.participants,
+        sessionLabel: r.sessionLabel,
+      });
+    }
   }
 
   if (adminSummary.length > 0) {
