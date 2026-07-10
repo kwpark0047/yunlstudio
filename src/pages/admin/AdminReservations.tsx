@@ -20,8 +20,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
-import { Trash2 } from "lucide-react";
+import { Trash2, BellRing, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const statusLabels: Record<string, string> = {
   pending: "대기",
@@ -35,6 +41,12 @@ const statusVariant = (s: string) => {
   if (s === "completed") return "secondary" as const;
   if (s === "cancelled") return "destructive" as const;
   return "outline" as const;
+};
+
+const reminderMeta: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  sent: { label: "발송됨", variant: "default" },
+  skipped_no_email: { label: "이메일 없음", variant: "secondary" },
+  failed: { label: "실패", variant: "destructive" },
 };
 
 const AdminReservations = () => {
@@ -112,6 +124,24 @@ const AdminReservations = () => {
     },
   });
 
+  const runReminders = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("send-reservation-reminders", {
+        body: {},
+      });
+      if (error) throw error;
+      return data as { checked?: number; sent?: number };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ["admin-reservations"] });
+      toast({
+        title: "리마인더 실행 완료",
+        description: `검사 ${data?.checked ?? 0}건 · 발송 ${data?.sent ?? 0}건`,
+      });
+    },
+    onError: () => toast({ title: "리마인더 실행 실패", variant: "destructive" }),
+  });
+
   const deleteInquiry = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("inquiries").delete().eq("id", id);
@@ -143,6 +173,21 @@ const AdminReservations = () => {
         <TabsContent value="reservations">
           <Card>
             <CardContent className="p-0">
+              <div className="flex items-center justify-end gap-2 border-b border-border/60 px-4 py-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => runReminders.mutate()}
+                  disabled={runReminders.isPending}
+                >
+                  {runReminders.isPending ? (
+                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <BellRing className="mr-2 h-3.5 w-3.5" />
+                  )}
+                  리마인더 지금 실행
+                </Button>
+              </div>
               {loadingRes ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">로딩 중...</p>
               ) : reservations.length === 0 ? (
@@ -160,6 +205,7 @@ const AdminReservations = () => {
                         <TableHead>크기</TableHead>
                         <TableHead>요청사항</TableHead>
                         <TableHead>상태</TableHead>
+                        <TableHead>리마인더</TableHead>
                         <TableHead className="w-10" />
                       </TableRow>
                     </TableHeader>
@@ -197,6 +243,49 @@ const AdminReservations = () => {
                                 ))}
                               </SelectContent>
                             </Select>
+                          </TableCell>
+                          <TableCell>
+                            {(() => {
+                              const rr = r as typeof r & {
+                                reminder_sent_at: string | null;
+                                reminder_status: string | null;
+                                reminder_error: string | null;
+                              };
+                              if (!rr.reminder_sent_at) {
+                                return (
+                                  <Badge variant="outline" className="text-muted-foreground">
+                                    미발송
+                                  </Badge>
+                                );
+                              }
+                              const meta =
+                                reminderMeta[rr.reminder_status ?? "sent"] ?? reminderMeta.sent;
+                              const badge = (
+                                <div className="flex flex-col gap-0.5">
+                                  <Badge variant={meta.variant} className="w-fit">
+                                    {meta.label}
+                                  </Badge>
+                                  <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+                                    {format(new Date(rr.reminder_sent_at), "yy.MM.dd HH:mm")}
+                                  </span>
+                                </div>
+                              );
+                              if (rr.reminder_error) {
+                                return (
+                                  <TooltipProvider>
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <div>{badge}</div>
+                                      </TooltipTrigger>
+                                      <TooltipContent className="max-w-xs text-xs">
+                                        {rr.reminder_error}
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </TooltipProvider>
+                                );
+                              }
+                              return badge;
+                            })()}
                           </TableCell>
                           <TableCell>
                             <Button
