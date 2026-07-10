@@ -1,0 +1,2 @@
+ALTER TABLE public.reservations ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMP WITH TIME ZONE;
+CREATE INDEX IF NOT EXISTS reservations_reminder_lookup_idx ON public.reservations (session_id, status) WHERE reminder_sent_at IS NULL AND status <> 'cancelled';
