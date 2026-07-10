@@ -377,6 +377,7 @@ export type Database = {
           participants: number
           phone: string
           preferred_date: string | null
+          reminder_sent_at: string | null
           session_id: string | null
           status: string
           user_id: string | null
@@ -391,6 +392,7 @@ export type Database = {
           participants?: number
           phone: string
           preferred_date?: string | null
+          reminder_sent_at?: string | null
           session_id?: string | null
           status?: string
           user_id?: string | null
@@ -405,6 +407,7 @@ export type Database = {
           participants?: number
           phone?: string
           preferred_date?: string | null
+          reminder_sent_at?: string | null
           session_id?: string | null
           status?: string
           user_id?: string | null
