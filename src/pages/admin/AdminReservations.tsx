@@ -27,7 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, BellRing, Loader2, History } from "lucide-react";
+import { Trash2, BellRing, Loader2, History, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { useState } from "react";
 import {
