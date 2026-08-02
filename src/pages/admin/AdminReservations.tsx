@@ -422,6 +422,56 @@ const AdminReservations = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!historyFor} onOpenChange={(o) => !o && setHistoryFor(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-serif font-light">리마인더 발송 이력</DialogTitle>
+            <DialogDescription>
+              {historyFor?.name}님 예약의 리마인더 요청 기록입니다.
+            </DialogDescription>
+          </DialogHeader>
+          {loadingLogs ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">로딩 중...</p>
+          ) : reminderLogs.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              아직 리마인더 발송 시도가 없습니다
+            </p>
+          ) : (
+            <ol className="relative max-h-[60vh] space-y-4 overflow-y-auto border-l border-border pl-5">
+              {reminderLogs.map((log) => {
+                const meta = reminderMeta[log.status] ?? {
+                  label: log.status,
+                  variant: "outline" as const,
+                };
+                return (
+                  <li key={log.id} className="relative">
+                    <span className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {format(new Date(log.requested_at), "yyyy.MM.dd HH:mm:ss")}
+                      </span>
+                      <Badge variant={meta.variant}>{meta.label}</Badge>
+                      <Badge variant="outline" className="text-[10px]">
+                        {log.triggered_by === "manual" ? "수동 실행" : "자동(예약)"}
+                      </Badge>
+                    </div>
+                    <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {log.session_label && <p>세션: {log.session_label}</p>}
+                      <p>수신: {log.recipient_email || "-"}</p>
+                      {log.error && (
+                        <p className="whitespace-pre-wrap break-all text-destructive">
+                          에러: {log.error}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
