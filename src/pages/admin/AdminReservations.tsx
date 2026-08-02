@@ -218,7 +218,29 @@ const AdminReservations = () => {
         <TabsContent value="reservations">
           <Card>
             <CardContent className="p-0">
-              <div className="flex items-center justify-end gap-2 border-b border-border/60 px-4 py-2">
+              <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-2">
+                <div className="relative min-w-[200px] flex-1">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="이름·연락처·이메일 검색"
+                    aria-label="예약 검색"
+                    className="h-8 pl-8 text-sm"
+                  />
+                </div>
+                <Select value={reminderFilter} onValueChange={setReminderFilter}>
+                  <SelectTrigger className="h-8 w-36" aria-label="리마인더 상태 필터">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">리마인더 전체</SelectItem>
+                    <SelectItem value="none">미발송</SelectItem>
+                    <SelectItem value="sent">발송됨</SelectItem>
+                    <SelectItem value="skipped_no_email">이메일 없음</SelectItem>
+                    <SelectItem value="failed">실패</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   size="sm"
                   variant="outline"
@@ -235,8 +257,12 @@ const AdminReservations = () => {
               </div>
               {loadingRes ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">로딩 중...</p>
-              ) : reservations.length === 0 ? (
-                <p className="p-6 text-center text-sm text-muted-foreground">접수된 예약이 없습니다</p>
+              ) : filteredReservations.length === 0 ? (
+                <p className="p-6 text-center text-sm text-muted-foreground">
+                  {reservations.length === 0
+                    ? "접수된 예약이 없습니다"
+                    : "조건에 맞는 예약이 없습니다"}
+                </p>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
@@ -255,7 +281,7 @@ const AdminReservations = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {reservations.map((r) => (
+                      {filteredReservations.map((r) => (
                         <TableRow key={r.id}>
                           <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                             {format(new Date(r.created_at), "yy.MM.dd HH:mm")}
