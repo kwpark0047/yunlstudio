@@ -60,6 +60,8 @@ const reminderMeta: Record<string, { label: string; variant: "default" | "second
 const AdminReservations = () => {
   const qc = useQueryClient();
   const [historyFor, setHistoryFor] = useState<{ id: string; name: string } | null>(null);
+  const [reminderFilter, setReminderFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
 
   const { data: reminderLogs = [], isLoading: loadingLogs } = useQuery({
     queryKey: ["reminder-logs", historyFor?.id],
