@@ -238,7 +238,7 @@ const AdminReservations = () => {
                         <TableHead>요청사항</TableHead>
                         <TableHead>상태</TableHead>
                         <TableHead>리마인더</TableHead>
-                        <TableHead className="w-10" />
+                        <TableHead className="w-20" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -320,6 +320,15 @@ const AdminReservations = () => {
                             })()}
                           </TableCell>
                           <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              aria-label="리마인더 이력 보기"
+                              onClick={() => setHistoryFor({ id: r.id, name: r.name })}
+                            >
+                              <History className="h-4 w-4" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"
