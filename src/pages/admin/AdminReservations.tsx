@@ -27,7 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, BellRing, Loader2, History } from "lucide-react";
+import { Trash2, BellRing, Loader2, History, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { useState } from "react";
 import {
@@ -60,6 +61,8 @@ const reminderMeta: Record<string, { label: string; variant: "default" | "second
 const AdminReservations = () => {
   const qc = useQueryClient();
   const [historyFor, setHistoryFor] = useState<{ id: string; name: string } | null>(null);
+  const [reminderFilter, setReminderFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
 
   const { data: reminderLogs = [], isLoading: loadingLogs } = useQuery({
     queryKey: ["reminder-logs", historyFor?.id],
@@ -185,6 +188,17 @@ const AdminReservations = () => {
     },
   });
 
+  const filteredReservations = reservations.filter((r) => {
+    const rr = r as typeof r & { reminder_sent_at: string | null; reminder_status: string | null };
+    const key = !rr.reminder_sent_at ? "none" : rr.reminder_status ?? "sent";
+    if (reminderFilter !== "all" && key !== reminderFilter) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return [r.name, r.phone, r.email, r.preferred_date, r.message]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q));
+  });
+
   return (
     <div>
       <h1 className="font-serif text-2xl font-light">예약 & 문의 관리</h1>
@@ -205,7 +219,29 @@ const AdminReservations = () => {
         <TabsContent value="reservations">
           <Card>
             <CardContent className="p-0">
-              <div className="flex items-center justify-end gap-2 border-b border-border/60 px-4 py-2">
+              <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-2">
+                <div className="relative min-w-[200px] flex-1">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="이름·연락처·이메일 검색"
+                    aria-label="예약 검색"
+                    className="h-8 pl-8 text-sm"
+                  />
+                </div>
+                <Select value={reminderFilter} onValueChange={setReminderFilter}>
+                  <SelectTrigger className="h-8 w-36" aria-label="리마인더 상태 필터">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">리마인더 전체</SelectItem>
+                    <SelectItem value="none">미발송</SelectItem>
+                    <SelectItem value="sent">발송됨</SelectItem>
+                    <SelectItem value="skipped_no_email">이메일 없음</SelectItem>
+                    <SelectItem value="failed">실패</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   size="sm"
                   variant="outline"
@@ -222,8 +258,12 @@ const AdminReservations = () => {
               </div>
               {loadingRes ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">로딩 중...</p>
-              ) : reservations.length === 0 ? (
-                <p className="p-6 text-center text-sm text-muted-foreground">접수된 예약이 없습니다</p>
+              ) : filteredReservations.length === 0 ? (
+                <p className="p-6 text-center text-sm text-muted-foreground">
+                  {reservations.length === 0
+                    ? "접수된 예약이 없습니다"
+                    : "조건에 맞는 예약이 없습니다"}
+                </p>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
@@ -242,7 +282,7 @@ const AdminReservations = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {reservations.map((r) => (
+                      {filteredReservations.map((r) => (
                         <TableRow key={r.id}>
                           <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                             {format(new Date(r.created_at), "yy.MM.dd HH:mm")}
