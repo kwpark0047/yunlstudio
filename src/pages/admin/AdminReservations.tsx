@@ -19,9 +19,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, BellRing, Loader2 } from "lucide-react";
+import { Trash2, BellRing, Loader2, History } from "lucide-react";
 import { format } from "date-fns";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -51,6 +59,29 @@ const reminderMeta: Record<string, { label: string; variant: "default" | "second
 
 const AdminReservations = () => {
   const qc = useQueryClient();
+  const [historyFor, setHistoryFor] = useState<{ id: string; name: string } | null>(null);
+
+  const { data: reminderLogs = [], isLoading: loadingLogs } = useQuery({
+    queryKey: ["reminder-logs", historyFor?.id],
+    enabled: !!historyFor,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("reservation_reminder_logs")
+        .select("*")
+        .eq("reservation_id", historyFor!.id)
+        .order("requested_at", { ascending: false });
+      if (error) throw error;
+      return data as Array<{
+        id: string;
+        requested_at: string;
+        status: string;
+        error: string | null;
+        recipient_email: string | null;
+        session_label: string | null;
+        triggered_by: string;
+      }>;
+    },
+  });
 
   const { data: reservations = [], isLoading: loadingRes } = useQuery({
     queryKey: ["admin-reservations"],
@@ -127,13 +158,14 @@ const AdminReservations = () => {
   const runReminders = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke("send-reservation-reminders", {
-        body: {},
+        body: { triggered_by: "manual" },
       });
       if (error) throw error;
       return data as { checked?: number; sent?: number };
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["admin-reservations"] });
+      qc.invalidateQueries({ queryKey: ["reminder-logs"] });
       toast({
         title: "리마인더 실행 완료",
         description: `검사 ${data?.checked ?? 0}건 · 발송 ${data?.sent ?? 0}건`,
