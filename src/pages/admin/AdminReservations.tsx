@@ -189,6 +189,7 @@ const AdminReservations = () => {
 
   return (
     <div>
+      
       <h1 className="font-serif text-2xl font-light">예약 & 문의 관리</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         접수된 예약과 체험 문의를 관리합니다
