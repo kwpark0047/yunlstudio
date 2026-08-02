@@ -366,6 +366,50 @@ export type Database = {
         }
         Relationships: []
       }
+      reservation_reminder_logs: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          recipient_email: string | null
+          requested_at: string
+          reservation_id: string
+          session_label: string | null
+          status: string
+          triggered_by: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          recipient_email?: string | null
+          requested_at?: string
+          reservation_id: string
+          session_label?: string | null
+          status: string
+          triggered_by?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          recipient_email?: string | null
+          requested_at?: string
+          reservation_id?: string
+          session_label?: string | null
+          status?: string
+          triggered_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_reminder_logs_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           artwork_size: string

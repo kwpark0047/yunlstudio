@@ -19,9 +19,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, BellRing, Loader2 } from "lucide-react";
+import { Trash2, BellRing, Loader2, History } from "lucide-react";
 import { format } from "date-fns";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -51,6 +59,29 @@ const reminderMeta: Record<string, { label: string; variant: "default" | "second
 
 const AdminReservations = () => {
   const qc = useQueryClient();
+  const [historyFor, setHistoryFor] = useState<{ id: string; name: string } | null>(null);
+
+  const { data: reminderLogs = [], isLoading: loadingLogs } = useQuery({
+    queryKey: ["reminder-logs", historyFor?.id],
+    enabled: !!historyFor,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("reservation_reminder_logs")
+        .select("*")
+        .eq("reservation_id", historyFor!.id)
+        .order("requested_at", { ascending: false });
+      if (error) throw error;
+      return data as Array<{
+        id: string;
+        requested_at: string;
+        status: string;
+        error: string | null;
+        recipient_email: string | null;
+        session_label: string | null;
+        triggered_by: string;
+      }>;
+    },
+  });
 
   const { data: reservations = [], isLoading: loadingRes } = useQuery({
     queryKey: ["admin-reservations"],
@@ -127,13 +158,14 @@ const AdminReservations = () => {
   const runReminders = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke("send-reservation-reminders", {
-        body: {},
+        body: { triggered_by: "manual" },
       });
       if (error) throw error;
       return data as { checked?: number; sent?: number };
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["admin-reservations"] });
+      qc.invalidateQueries({ queryKey: ["reminder-logs"] });
       toast({
         title: "리마인더 실행 완료",
         description: `검사 ${data?.checked ?? 0}건 · 발송 ${data?.sent ?? 0}건`,
@@ -206,7 +238,7 @@ const AdminReservations = () => {
                         <TableHead>요청사항</TableHead>
                         <TableHead>상태</TableHead>
                         <TableHead>리마인더</TableHead>
-                        <TableHead className="w-10" />
+                        <TableHead className="w-20" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -288,6 +320,15 @@ const AdminReservations = () => {
                             })()}
                           </TableCell>
                           <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              aria-label="리마인더 이력 보기"
+                              onClick={() => setHistoryFor({ id: r.id, name: r.name })}
+                            >
+                              <History className="h-4 w-4" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -381,6 +422,56 @@ const AdminReservations = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!historyFor} onOpenChange={(o) => !o && setHistoryFor(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-serif font-light">리마인더 발송 이력</DialogTitle>
+            <DialogDescription>
+              {historyFor?.name}님 예약의 리마인더 요청 기록입니다.
+            </DialogDescription>
+          </DialogHeader>
+          {loadingLogs ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">로딩 중...</p>
+          ) : reminderLogs.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              아직 리마인더 발송 시도가 없습니다
+            </p>
+          ) : (
+            <ol className="relative max-h-[60vh] space-y-4 overflow-y-auto border-l border-border pl-5">
+              {reminderLogs.map((log) => {
+                const meta = reminderMeta[log.status] ?? {
+                  label: log.status,
+                  variant: "outline" as const,
+                };
+                return (
+                  <li key={log.id} className="relative">
+                    <span className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {format(new Date(log.requested_at), "yyyy.MM.dd HH:mm:ss")}
+                      </span>
+                      <Badge variant={meta.variant}>{meta.label}</Badge>
+                      <Badge variant="outline" className="text-[10px]">
+                        {log.triggered_by === "manual" ? "수동 실행" : "자동(예약)"}
+                      </Badge>
+                    </div>
+                    <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {log.session_label && <p>세션: {log.session_label}</p>}
+                      <p>수신: {log.recipient_email || "-"}</p>
+                      {log.error && (
+                        <p className="whitespace-pre-wrap break-all text-destructive">
+                          에러: {log.error}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

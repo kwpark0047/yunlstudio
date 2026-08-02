@@ -71,6 +71,13 @@ serve(async (req) => {
   }
 
   const admin = getAdminClient();
+  let triggeredBy = "cron";
+  try {
+    const body = await req.clone().json();
+    if (body && typeof body.triggered_by === "string") triggeredBy = body.triggered_by.slice(0, 20);
+  } catch (_) {
+    // no body
+  }
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) {
     console.error(`[${ENDPOINT}] LOVABLE_API_KEY missing`);
@@ -184,6 +191,16 @@ serve(async (req) => {
       })
       .eq("id", r.id)
       .is("reminder_sent_at", null);
+
+    await admin.from("reservation_reminder_logs").insert({
+      reservation_id: r.id,
+      status: markError ? "failed" : outcomeStatus,
+      error: markError ? `mark_failed: ${markError.message}`.slice(0, 300) : outcomeError,
+      recipient_email: r.email,
+      session_label: r.sessionLabel,
+      triggered_by: triggeredBy,
+    });
+
     if (markError) {
       console.error(`[${ENDPOINT}] mark failed for ${r.id}: ${markError.message}`);
       continue;
