@@ -1,6 +1,7 @@
 import { useRef, useMemo, useCallback, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import StaticBackground from "./StaticBackground";
 
 const PARTICLE_COUNT = 200;
 
@@ -171,7 +172,8 @@ const ParticleBackground = () => {
     setSupported(isWebGLAvailable());
   }, []);
 
-  if (supported !== true || failed) return null;
+  if (supported === null) return null;
+  if (supported !== true || failed) return <StaticBackground />;
 
   return (
     <div
