@@ -63,6 +63,26 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const MODE_STORAGE_KEY = "yeon-theme-mode";
+
+/** Reads the visitor's saved light/dark preference, if any. */
+export function getStoredMode(): "light" | "dark" | null {
+  try {
+    const v = localStorage.getItem(MODE_STORAGE_KEY);
+    return v === "light" || v === "dark" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeMode(mode: "light" | "dark") {
+  try {
+    localStorage.setItem(MODE_STORAGE_KEY, mode);
+  } catch {
+    // storage unavailable (private mode) — ignore
+  }
+}
+
 function applyThemeToDOM(theme: ThemeSettings) {
   const root = document.documentElement;
 
@@ -114,7 +134,14 @@ function applyThemeToDOM(theme: ThemeSettings) {
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
-  const [theme, setThemeState] = useState<ThemeSettings>(defaultTheme);
+  const [theme, setThemeState] = useState<ThemeSettings>(() => {
+    const stored = getStoredMode();
+    const initial = stored ? { ...defaultTheme, mode: stored } : defaultTheme;
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", initial.mode === "dark");
+    }
+    return initial;
+  });
   const [layout, setLayoutState] = useState<HomepageLayout>(defaultLayout);
 
   // Fetch theme from DB
@@ -135,7 +162,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       const themeRow = dbSettings.find((s) => s.setting_key === "theme");
       const layoutRow = dbSettings.find((s) => s.setting_key === "homepage_layout");
       if (themeRow?.setting_value) {
-        const t = themeRow.setting_value as unknown as ThemeSettings;
+        const dbTheme = themeRow.setting_value as unknown as ThemeSettings;
+        // A visitor's saved mode preference wins over the site default.
+        const stored = getStoredMode();
+        const t = stored ? { ...dbTheme, mode: stored } : dbTheme;
         setThemeState(t);
         applyThemeToDOM(t);
       }
@@ -156,6 +186,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const setTheme = useCallback((t: ThemeSettings) => {
     setThemeState(t);
+    storeMode(t.mode);
     applyThemeToDOM(t);
   }, []);
 
