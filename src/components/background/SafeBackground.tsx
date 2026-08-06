@@ -1,4 +1,5 @@
 import { Component, ReactNode } from "react";
+import StaticBackground from "./StaticBackground";
 
 class SafeBackground extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -8,11 +9,11 @@ class SafeBackground extends Component<{ children: ReactNode }, { failed: boolea
   }
 
   componentDidCatch() {
-    // WebGL unavailable — background is decorative, silently skip.
+    // WebGL unavailable — fall back to the static gradient background.
   }
 
   render() {
-    if (this.state.failed) return null;
+    if (this.state.failed) return <StaticBackground />;
     return this.props.children;
   }
 }
