@@ -33,6 +33,16 @@
       "foundingDate": "1992"
     }
     </script>
+    <script>
+      // Apply the saved light/dark preference before first paint (no flash).
+      (function () {
+        try {
+          var m = localStorage.getItem("yeon-theme-mode");
+          if (m === "dark") document.documentElement.classList.add("dark");
+          else if (m === "light") document.documentElement.classList.remove("dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
