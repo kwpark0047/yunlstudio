@@ -1,4 +1,4 @@
-import { useRef, useMemo, useCallback, useEffect } from "react";
+import { useRef, useMemo, useCallback, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -151,7 +151,28 @@ function DustParticles() {
   return <points ref={meshRef} geometry={geometry} material={material} />;
 }
 
+function isWebGLAvailable() {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext("webgl2") || canvas.getContext("webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const ParticleBackground = () => {
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSupported(isWebGLAvailable());
+  }, []);
+
+  if (supported !== true || failed) return null;
+
   return (
     <div
       className="pointer-events-none fixed inset-0 -z-10"
@@ -162,6 +183,9 @@ const ParticleBackground = () => {
         camera={{ position: [0, 0, 5], fov: 60, near: 0.1, far: 50 }}
         gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}
         style={{ background: "transparent" }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener("webglcontextlost", () => setFailed(true));
+        }}
       >
         <DustParticles />
       </Canvas>
