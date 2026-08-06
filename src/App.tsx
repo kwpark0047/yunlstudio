@@ -32,6 +32,7 @@ import AdminMcpLogs from "./pages/admin/AdminMcpLogs";
 import OAuthConsent from "./pages/OAuthConsent";
 
 const ParticleBackground = lazy(() => import("@/components/background/ParticleBackground"));
+import SafeBackground from "@/components/background/SafeBackground";
 
 const queryClient = new QueryClient();
 
@@ -40,9 +41,11 @@ const App = () => (
     <AuthProvider>
       <ThemeProvider>
       <TooltipProvider>
-        <Suspense fallback={null}>
-          <ParticleBackground />
-        </Suspense>
+        <SafeBackground>
+          <Suspense fallback={null}>
+            <ParticleBackground />
+          </Suspense>
+        </SafeBackground>
         <Toaster />
         <Sonner />
         <BrowserRouter>
