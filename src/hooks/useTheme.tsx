@@ -23,6 +23,8 @@ export interface ThemeSettings {
   mode: "light" | "dark";
   colors: ThemeColors;
   fonts: ThemeFonts;
+  /** Light/dark fade animation duration in milliseconds. */
+  transitionDuration?: number;
 }
 
 export interface HomepageLayout {
@@ -43,6 +45,7 @@ const defaultTheme: ThemeSettings = {
     heading: "Noto Serif KR",
     body: "Noto Sans KR",
   },
+  transitionDuration: 500,
 };
 
 const defaultLayout: HomepageLayout = {
@@ -85,6 +88,10 @@ function storeMode(mode: "light" | "dark") {
 
 function applyThemeToDOM(theme: ThemeSettings) {
   const root = document.documentElement;
+
+  // Theme fade animation duration
+  const ms = Math.min(2000, Math.max(0, theme.transitionDuration ?? 500));
+  root.style.setProperty("--theme-fade-duration", `${ms}ms`);
 
   // Apply dark/light mode
   if (theme.mode === "dark") {
