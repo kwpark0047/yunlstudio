@@ -20,6 +20,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const { user, isAdmin, signOut } = useAuth();
+  const { isDark, toggleMode } = useTheme();
 
   const handleSignOut = async () => {
     await signOut();
