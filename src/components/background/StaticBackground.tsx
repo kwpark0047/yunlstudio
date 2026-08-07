@@ -55,6 +55,13 @@ function useIsDark() {
   return isDark;
 }
 
+/** Transition style driven by the admin-configurable fade duration. */
+const FADE = {
+  transitionProperty: "opacity",
+  transitionTimingFunction: "ease-in-out",
+  transitionDuration: "var(--theme-fade-duration, 700ms)",
+} as const;
+
 const StaticBackground = () => {
   const isDark = useIsDark();
 
@@ -62,18 +69,19 @@ const StaticBackground = () => {
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
       {/* Cross-fading glow layers for smooth light/dark transitions */}
       <div
-        className="absolute inset-0 transition-opacity duration-700 ease-in-out"
-        style={{ opacity: isDark ? 0 : 1, background: LIGHT_GLOW }}
+        className="absolute inset-0"
+        style={{ ...FADE, opacity: isDark ? 0 : 1, background: LIGHT_GLOW }}
       />
       <div
-        className="absolute inset-0 transition-opacity duration-700 ease-in-out"
-        style={{ opacity: isDark ? 1 : 0, background: DARK_GLOW }}
+        className="absolute inset-0"
+        style={{ ...FADE, opacity: isDark ? 1 : 0, background: DARK_GLOW }}
       />
 
       {/* Cross-fading dot texture layers */}
       <div
-        className="absolute inset-0 transition-opacity duration-700 ease-in-out"
+        className="absolute inset-0"
         style={{
+          ...FADE,
           opacity: isDark ? 0 : 0.35,
           backgroundImage: LIGHT_DOTS,
           backgroundSize: "48px 48px, 72px 72px",
@@ -81,8 +89,9 @@ const StaticBackground = () => {
         }}
       />
       <div
-        className="absolute inset-0 transition-opacity duration-700 ease-in-out"
+        className="absolute inset-0"
         style={{
+          ...FADE,
           opacity: isDark ? 0.4 : 0,
           backgroundImage: DARK_DOTS,
           backgroundSize: "48px 48px, 72px 72px",

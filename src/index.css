@@ -136,12 +136,16 @@
   }
 
   html {
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease, stroke 0.5s ease;
+    transition-property: background-color, color, border-color, fill, stroke;
+    transition-duration: var(--theme-fade-duration, 500ms);
+    transition-timing-function: ease;
   }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--theme-fade-duration, 500ms);
+    transition-timing-function: ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -164,6 +168,8 @@
   }
 
   .theme-transition {
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    transition-property: background-color, color, border-color, box-shadow;
+    transition-duration: var(--theme-fade-duration, 500ms);
+    transition-timing-function: ease;
   }
 }

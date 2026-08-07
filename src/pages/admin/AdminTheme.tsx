@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "@/hooks/use-toast";
 import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus, Palette, Trash2, Bookmark } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -826,6 +827,31 @@ const AdminTheme = () => {
               </p>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Homepage Layout */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">테마 전환 애니메이션</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>라이트/다크 페이드 지속 시간</Label>
+            <span className="text-sm font-medium text-muted-foreground">
+              {theme.transitionDuration ?? 500}ms
+            </span>
+          </div>
+          <Slider
+            value={[theme.transitionDuration ?? 500]}
+            min={0}
+            max={2000}
+            step={50}
+            onValueChange={([v]) => setTheme({ ...theme, transitionDuration: v })}
+          />
+          <p className="text-xs text-muted-foreground">
+            0ms는 즉시 전환, 값이 클수록 배경과 색상이 천천히 페이드됩니다.
+          </p>
         </CardContent>
       </Card>
 
