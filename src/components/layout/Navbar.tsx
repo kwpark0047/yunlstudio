@@ -110,6 +110,13 @@ const Navbar = () => {
                 </Link>
               ))}
               <div className="border-t border-border pt-4">
+                <button
+                  onClick={() => { toggleMode(); setOpen(false); }}
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  {isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+                </button>
                 {user ? (
                   <div className="flex flex-col gap-4">
                     <Link
