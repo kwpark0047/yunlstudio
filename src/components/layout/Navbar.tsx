@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, LogIn, LogOut, Settings, CalendarCheck } from "lucide-react";
+import { Menu, LogIn, LogOut, Settings, CalendarCheck, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import logoHno from "@/assets/logo-hno.png";
 
 const navItems = [
