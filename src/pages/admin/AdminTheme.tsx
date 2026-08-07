@@ -833,6 +833,31 @@ const AdminTheme = () => {
       {/* Homepage Layout */}
       <Card>
         <CardHeader>
+          <CardTitle className="text-lg">테마 전환 애니메이션</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>라이트/다크 페이드 지속 시간</Label>
+            <span className="text-sm font-medium text-muted-foreground">
+              {theme.transitionDuration ?? 500}ms
+            </span>
+          </div>
+          <Slider
+            value={[theme.transitionDuration ?? 500]}
+            min={0}
+            max={2000}
+            step={50}
+            onValueChange={([v]) => setTheme({ ...theme, transitionDuration: v })}
+          />
+          <p className="text-xs text-muted-foreground">
+            0ms는 즉시 전환, 값이 클수록 배경과 색상이 천천히 페이드됩니다.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Homepage Layout */}
+      <Card>
+        <CardHeader>
           <CardTitle className="text-lg">홈페이지 레이아웃</CardTitle>
         </CardHeader>
         <CardContent>
