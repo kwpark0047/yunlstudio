@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-border/50 bg-secondary/30">
+    <footer className="theme-transition border-t border-border/50 bg-secondary/30">
       <div className="container mx-auto px-4 py-12 md:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           <div>

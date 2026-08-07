@@ -19,7 +19,7 @@ const Index = () => {
   const { layout } = useTheme();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="theme-transition flex min-h-screen flex-col">
       <Helmet>
         <title>H&O 연 스튜디오 — 손으로 빚은 공예와 갤러리</title>
         <meta name="description" content="1992년부터 이어온 서울의 공예 스튜디오. 핸드메이드 도예와 테라코타 갤러리, 체험 클래스를 소개합니다." />
