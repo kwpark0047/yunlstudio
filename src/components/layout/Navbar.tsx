@@ -52,6 +52,15 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleMode}
+            aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+            className="mr-1"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
           {user ? (
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="sm" onClick={() => navigate("/my-reservations")}>
