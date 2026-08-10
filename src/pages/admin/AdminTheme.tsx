@@ -652,23 +652,47 @@ const AdminTheme = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Dark/Light Mode */}
+      {/* Dark/Light/System Mode */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">다크/라이트 모드</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-4">
-            <Sun className="h-5 w-5 text-accent-foreground" />
-            <Switch
-              checked={isDark}
-              onCheckedChange={() =>
-                setTheme({ ...theme, mode: isDark ? "light" : "dark" })
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Select
+              value={theme.mode}
+              onValueChange={(v) =>
+                setTheme({ ...theme, mode: v as ThemeMode })
               }
-            />
-            <Moon className="h-5 w-5 text-primary" />
+              aria-label="사이트 테마 모드"
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="모드 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="light">
+                  <span className="flex items-center gap-2">
+                    <Sun className="h-4 w-4" /> 라이트 모드
+                  </span>
+                </SelectItem>
+                <SelectItem value="dark">
+                  <span className="flex items-center gap-2">
+                    <Moon className="h-4 w-4" /> 다크 모드
+                  </span>
+                </SelectItem>
+                <SelectItem value="system">
+                  <span className="flex items-center gap-2">
+                    <Monitor className="h-4 w-4" /> 시스템 설정 자동
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
             <span className="text-sm text-muted-foreground">
-              현재: {isDark ? "다크 모드" : "라이트 모드"}
+              현재: {theme.mode === "system"
+                ? `시스템 설정 자동 (${isDark ? "다크" : "라이트"})`
+                : isDark
+                  ? "다크 모드"
+                  : "라이트 모드"}
             </span>
           </div>
         </CardContent>
