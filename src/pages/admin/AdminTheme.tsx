@@ -862,6 +862,113 @@ const AdminTheme = () => {
           <p className="text-xs text-muted-foreground">
             0ms는 즉시 전환, 값이 클수록 배경과 색상이 천천히 페이드됩니다.
           </p>
+
+          {/* Real-time fade transition preview */}
+          <div className="mt-6 rounded-lg border border-border/60 bg-muted/20 p-4">
+            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <Label className="text-sm font-medium">실시간 전환 미리보기</Label>
+                <p className="text-xs text-muted-foreground">
+                  설정한 지속 시간으로 라이트↔다크 전환을 확인하세요
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="preview-autoplay"
+                    checked={autoPlay}
+                    onCheckedChange={setAutoPlay}
+                  />
+                  <Label htmlFor="preview-autoplay" className="text-xs">
+                    자동 재생
+                  </Label>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setPreviewDark((d) => !d)}
+                >
+                  {previewDark ? "라이트로 전환" : "다크로 전환"}
+                </Button>
+              </div>
+            </div>
+
+            <div
+              className={`relative h-48 overflow-hidden rounded-xl ${previewDark ? "dark" : ""}`}
+              style={{
+                transitionDuration: `${theme.transitionDuration ?? 500}ms`,
+                transitionProperty: "background-color, color, border-color",
+              }}
+            >
+              {/* Light gradient layer */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(600px 400px at 20% 30%, hsl(15 65% 78% / 0.35), transparent 60%), radial-gradient(500px 350px at 80% 20%, hsl(35 70% 80% / 0.3), transparent 62%), radial-gradient(550px 450px at 70% 80%, hsl(340 45% 82% / 0.28), transparent 65%)",
+                  opacity: previewDark ? 0 : 1,
+                  transition: `opacity ${theme.transitionDuration ?? 500}ms ease-in-out`,
+                }}
+              />
+              {/* Dark gradient layer */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(600px 400px at 20% 30%, hsl(15 45% 42% / 0.35), transparent 60%), radial-gradient(500px 350px at 80% 20%, hsl(35 45% 40% / 0.3), transparent 62%), radial-gradient(550px 450px at 70% 80%, hsl(340 30% 40% / 0.28), transparent 65%)",
+                  opacity: previewDark ? 1 : 0,
+                  transition: `opacity ${theme.transitionDuration ?? 500}ms ease-in-out`,
+                }}
+              />
+              {/* Light dot texture */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(hsl(25 50% 75% / 0.35) 1px, transparent 1px), radial-gradient(hsl(10 55% 84% / 0.3) 1px, transparent 1px)",
+                  backgroundSize: "48px 48px, 72px 72px",
+                  backgroundPosition: "0 0, 24px 36px",
+                  opacity: previewDark ? 0 : 0.35,
+                  transition: `opacity ${theme.transitionDuration ?? 500}ms ease-in-out`,
+                }}
+              />
+              {/* Dark dot texture */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(hsl(25 40% 70% / 0.22) 1px, transparent 1px), radial-gradient(hsl(10 35% 78% / 0.18) 1px, transparent 1px)",
+                  backgroundSize: "48px 48px, 72px 72px",
+                  backgroundPosition: "0 0, 24px 36px",
+                  opacity: previewDark ? 0.4 : 0,
+                  transition: `opacity ${theme.transitionDuration ?? 500}ms ease-in-out`,
+                }}
+              />
+
+              {/* Sample content */}
+              <div className="relative z-10 flex h-full items-center justify-center">
+                <div
+                  className="theme-transition max-w-xs rounded-lg border border-border/60 bg-card/85 p-5 shadow-lg backdrop-blur-sm"
+                  style={{ transitionDuration: `${theme.transitionDuration ?? 500}ms` }}
+                >
+                  <h3 className="font-serif text-lg font-medium text-card-foreground">
+                    연 스튜디오
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    페이드 지속 시간 미리보기
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                      Primary
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+                      Secondary
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
