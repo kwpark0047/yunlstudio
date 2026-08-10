@@ -133,6 +133,8 @@ const AdminTheme = () => {
   const [presetDesc, setPresetDesc] = useState("");
   const [savingPreset, setSavingPreset] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Preset | null>(null);
+  const [previewDark, setPreviewDark] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
 
   const loadPresets = useCallback(async () => {
     setPresetsLoading(true);
