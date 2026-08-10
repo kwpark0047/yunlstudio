@@ -34,12 +34,23 @@
     }
     </script>
     <script>
-      // Apply the saved light/dark preference before first paint (no flash).
+      // Apply the saved theme mode before first paint (no flash).
+      // Supports "light", "dark", and "system" (follows OS preference).
       (function () {
         try {
           var m = localStorage.getItem("yeon-theme-mode");
-          if (m === "dark") document.documentElement.classList.add("dark");
-          else if (m === "light") document.documentElement.classList.remove("dark");
+          if (m === "dark") {
+            document.documentElement.classList.add("dark");
+          } else if (m === "light") {
+            document.documentElement.classList.remove("dark");
+          } else if (m === "system" || !m) {
+            // Default to system preference when no saved value or "system" is chosen.
+            if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+              document.documentElement.classList.add("dark");
+            } else {
+              document.documentElement.classList.remove("dark");
+            }
+          }
         } catch (e) {}
       })();
     </script>

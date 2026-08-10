@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, LogIn, LogOut, Settings, CalendarCheck, Sun, Moon } from "lucide-react";
+import { Menu, LogIn, LogOut, Settings, CalendarCheck, Sun, Moon, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme, ThemeMode } from "@/hooks/useTheme";
 import logoHno from "@/assets/logo-hno.png";
 
 const navItems = [
@@ -15,17 +22,37 @@ const navItems = [
   { label: "게시판", path: "/board" },
 ];
 
+const modeOptions: { value: ThemeMode; label: string; icon: React.ReactNode }[] = [
+  { value: "light", label: "라이트", icon: <Sun className="h-4 w-4" /> },
+  { value: "dark", label: "다크", icon: <Moon className="h-4 w-4" /> },
+  { value: "system", label: "시스템", icon: <Monitor className="h-4 w-4" /> },
+];
+
+const ThemeModeIcon = ({ mode }: { mode: ThemeMode }) => {
+  switch (mode) {
+    case "light":
+      return <Sun className="h-4 w-4" />;
+    case "dark":
+      return <Moon className="h-4 w-4" />;
+    case "system":
+    default:
+      return <Monitor className="h-4 w-4" />;
+  }
+};
+
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const { user, isAdmin, signOut } = useAuth();
-  const { isDark, toggleMode } = useTheme();
+  const { theme, isDark, setMode } = useTheme();
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
+
+  const modeLabel = modeOptions.find((o) => o.value === theme.mode)?.label ?? "시스템";
 
   return (
     <header className="theme-transition sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md">
@@ -52,15 +79,26 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleMode}
-            aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
-            className="mr-1"
+          <Select
+            value={theme.mode}
+            onValueChange={(v) => setMode(v as ThemeMode)}
+            aria-label="테마 모드 선택"
           >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
+            <SelectTrigger className="h-9 w-[130px] gap-2 border-none bg-transparent px-2 hover:bg-muted focus:ring-0 focus:ring-offset-0">
+              <ThemeModeIcon mode={theme.mode} />
+              <SelectValue placeholder="테마 선택" />
+            </SelectTrigger>
+            <SelectContent>
+              {modeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value} className="gap-2">
+                  <span className="flex items-center gap-2">
+                    {option.icon}
+                    {option.label}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {user ? (
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="sm" onClick={() => navigate("/my-reservations")}>
@@ -110,13 +148,24 @@ const Navbar = () => {
                 </Link>
               ))}
               <div className="border-t border-border pt-4">
-                <button
-                  onClick={() => { toggleMode(); setOpen(false); }}
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
-                >
-                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                  {isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
-                </button>
+                <div className="mb-4 flex items-center gap-2">
+                  <ThemeModeIcon mode={theme.mode} />
+                  <span className="text-sm text-muted-foreground">{modeLabel}</span>
+                </div>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {modeOptions.map((option) => (
+                    <Button
+                      key={option.value}
+                      variant={theme.mode === option.value ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => { setMode(option.value); setOpen(false); }}
+                      className="gap-1.5"
+                    >
+                      {option.icon}
+                      {option.label}
+                    </Button>
+                  ))}
+                </div>
                 {user ? (
                   <div className="flex flex-col gap-4">
                     <Link

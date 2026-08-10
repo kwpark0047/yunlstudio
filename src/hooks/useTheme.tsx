@@ -19,8 +19,10 @@ export interface ThemeFonts {
   body: string;
 }
 
+export type ThemeMode = "light" | "dark" | "system";
+
 export interface ThemeSettings {
-  mode: "light" | "dark";
+  mode: ThemeMode;
   colors: ThemeColors;
   fonts: ThemeFonts;
   /** Light/dark fade animation duration in milliseconds. */
@@ -33,7 +35,7 @@ export interface HomepageLayout {
 }
 
 const defaultTheme: ThemeSettings = {
-  mode: "light",
+  mode: "system",
   colors: {
     primary: "20 90% 48%",
     secondary: "0 0% 32%",
@@ -61,29 +63,41 @@ interface ThemeContextType {
   saveTheme: (theme: ThemeSettings) => Promise<void>;
   saveLayout: (layout: HomepageLayout) => Promise<void>;
   isDark: boolean;
-  toggleMode: () => void;
+  setMode: (mode: ThemeMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const MODE_STORAGE_KEY = "yeon-theme-mode";
 
-/** Reads the visitor's saved light/dark preference, if any. */
-export function getStoredMode(): "light" | "dark" | null {
+/** Reads the visitor's saved theme mode preference, if any. */
+export function getStoredMode(): ThemeMode | null {
   try {
     const v = localStorage.getItem(MODE_STORAGE_KEY);
-    return v === "light" || v === "dark" ? v : null;
+    return v === "light" || v === "dark" || v === "system" ? v : null;
   } catch {
     return null;
   }
 }
 
-function storeMode(mode: "light" | "dark") {
+function storeMode(mode: ThemeMode) {
   try {
     localStorage.setItem(MODE_STORAGE_KEY, mode);
   } catch {
     // storage unavailable (private mode) — ignore
   }
+}
+
+/** Returns true when the OS/browser is set to dark mode. */
+export function getSystemPrefersDark(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** Resolves the effective light/dark value from a stored mode. */
+export function resolveEffectiveMode(mode: ThemeMode): "light" | "dark" {
+  if (mode === "system") return getSystemPrefersDark() ? "dark" : "light";
+  return mode;
 }
 
 function applyThemeToDOM(theme: ThemeSettings) {
@@ -93,12 +107,9 @@ function applyThemeToDOM(theme: ThemeSettings) {
   const ms = Math.min(2000, Math.max(0, theme.transitionDuration ?? 500));
   root.style.setProperty("--theme-fade-duration", `${ms}ms`);
 
-  // Apply dark/light mode
-  if (theme.mode === "dark") {
-    root.classList.add("dark");
-  } else {
-    root.classList.remove("dark");
-  }
+  // Apply dark/light mode. In "system" mode we follow the OS preference.
+  const effective = resolveEffectiveMode(theme.mode);
+  root.classList.toggle("dark", effective === "dark");
 
   // Apply custom colors as CSS variables (only override if different from defaults)
   root.style.setProperty("--primary", theme.colors.primary);
@@ -145,7 +156,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const stored = getStoredMode();
     const initial = stored ? { ...defaultTheme, mode: stored } : defaultTheme;
     if (typeof document !== "undefined") {
-      document.documentElement.classList.toggle("dark", initial.mode === "dark");
+      const effective = resolveEffectiveMode(initial.mode);
+      document.documentElement.classList.toggle("dark", effective === "dark");
     }
     return initial;
   });
@@ -182,6 +194,15 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [dbSettings]);
 
+  // React to OS-level theme changes when in system mode.
+  useEffect(() => {
+    if (theme.mode !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = () => applyThemeToDOM(theme);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [theme]);
+
   // Inject dynamic style element on mount
   useEffect(() => {
     if (!document.getElementById("dynamic-theme-fonts")) {
@@ -196,6 +217,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     storeMode(t.mode);
     applyThemeToDOM(t);
   }, []);
+
+  const setMode = useCallback((mode: ThemeMode) => {
+    const t = { ...theme, mode };
+    setTheme(t);
+  }, [theme, setTheme]);
 
   const saveTheme = useCallback(async (t: ThemeSettings) => {
     const { error } = await supabase
@@ -215,10 +241,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     queryClient.invalidateQueries({ queryKey: ["site-settings"] });
   }, [queryClient]);
 
-  const toggleMode = useCallback(() => {
-    setTheme({ ...theme, mode: theme.mode === "light" ? "dark" : "light" });
-  }, [theme, setTheme]);
-
   return (
     <ThemeContext.Provider
       value={{
@@ -228,8 +250,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         setLayout: setLayoutState,
         saveTheme,
         saveLayout,
-        isDark: theme.mode === "dark",
-        toggleMode,
+        isDark: resolveEffectiveMode(theme.mode) === "dark",
+        setMode,
       }}
     >
       {children}
