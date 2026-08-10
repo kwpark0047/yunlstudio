@@ -152,6 +152,14 @@ const AdminTheme = () => {
     loadPresets();
   }, [loadPresets]);
 
+  useEffect(() => {
+    if (!autoPlay) return;
+    const id = setInterval(() => {
+      setPreviewDark((d) => !d);
+    }, 2500);
+    return () => clearInterval(id);
+  }, [autoPlay]);
+
   const handleSavePreset = async () => {
     const name = presetName.trim();
     if (!name) {
