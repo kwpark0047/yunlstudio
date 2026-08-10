@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useTheme, ThemeSettings, ThemeColors, HomepageLayout } from "@/hooks/useTheme";
+import { useTheme, ThemeSettings, ThemeColors, HomepageLayout, ThemeMode } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/hooks/use-toast";
-import { Save, Sun, Moon, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus, Palette, Trash2, Bookmark } from "lucide-react";
+import { Save, Sun, Moon, Monitor, Upload, Sparkles, GripVertical, Eye, X, Undo2, Check, ImagePlus, Palette, Trash2, Bookmark } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
