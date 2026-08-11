@@ -32,7 +32,12 @@ function useIsDark() {
   const [isDark, setIsDark] = useState(resolveDark);
 
   useEffect(() => {
-    const update = () => setIsDark(resolveDark());
+    // setState with the same value is a no-op, so overlapping matchMedia +
+    // MutationObserver events can never cause a duplicate crossfade.
+    const update = () => setIsDark((prev) => {
+      const next = resolveDark();
+      return prev === next ? prev : next;
+    });
     update();
 
     // React instantly to OS light/dark switches.

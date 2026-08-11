@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -108,8 +108,12 @@ function applyThemeToDOM(theme: ThemeSettings) {
   root.style.setProperty("--theme-fade-duration", `${ms}ms`);
 
   // Apply dark/light mode. In "system" mode we follow the OS preference.
+  // Toggle only when it actually changes so we never trigger a duplicate fade.
   const effective = resolveEffectiveMode(theme.mode);
-  root.classList.toggle("dark", effective === "dark");
+  const isDarkNow = root.classList.contains("dark");
+  if (isDarkNow !== (effective === "dark")) {
+    root.classList.toggle("dark", effective === "dark");
+  }
 
   // Apply custom colors as CSS variables (only override if different from defaults)
   root.style.setProperty("--primary", theme.colors.primary);
@@ -163,6 +167,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   });
   const [layout, setLayoutState] = useState<HomepageLayout>(defaultLayout);
 
+  // Always-current theme for event listeners (avoids re-subscribing on each change).
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
   // Fetch theme from DB
   const { data: dbSettings } = useQuery({
     queryKey: ["site-settings"],
@@ -195,13 +203,26 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   }, [dbSettings]);
 
   // React to OS-level theme changes when in system mode.
+  // Subscribed once: the handler reads the latest theme from the ref, so the
+  // configured fade duration is applied before the class flips, and the
+  // listener is never torn down/re-added mid-transition.
   useEffect(() => {
-    if (theme.mode !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => applyThemeToDOM(theme);
+    const handler = () => {
+      const current = themeRef.current;
+      if (current.mode !== "system") return;
+      const root = document.documentElement;
+      const ms = Math.min(2000, Math.max(0, current.transitionDuration ?? 500));
+      // Set the duration first so the very next class flip fades correctly.
+      root.style.setProperty("--theme-fade-duration", `${ms}ms`);
+      const wantDark = getSystemPrefersDark();
+      if (root.classList.contains("dark") !== wantDark) {
+        root.classList.toggle("dark", wantDark);
+      }
+    };
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
-  }, [theme]);
+  }, []);
 
   // Inject dynamic style element on mount
   useEffect(() => {
