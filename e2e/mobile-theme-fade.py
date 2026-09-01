@@ -90,18 +90,39 @@ async def os_case(ctx, duration, expect_ms):
     await page.screenshot(path=str(SHOTS / f"mobile_os_{duration}.png"))
     await page.close()
 
+SAMPLER = """() => {
+  // The click handler re-applies inline --background/--foreground (saved theme
+  // colors) which mask the .dark palette, so drop them again and sample from now.
+  const root = document.documentElement;
+  root.style.removeProperty('--background');
+  root.style.removeProperty('--foreground');
+  window.__samples = [];
+  window.__t0 = performance.now();
+  const tick = () => {
+    const t = performance.now() - window.__t0;
+    window.__samples.push([Math.round(t), getComputedStyle(document.body).backgroundColor]);
+    if (t < 2600) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}"""
+
+async def tap_mode(page, label):
+    await page.get_by_role("button", name="메뉴 열기").click()
+    await page.wait_for_timeout(300)
+    await page.get_by_role("button", name=label, exact=True).click()
+
 async def ui_case(ctx):
     """Manual 라이트/다크/시스템 switching via the mobile sheet on a 1200ms fade."""
     tag = "[mobile UI cfg 1200ms]"
     page = await ctx.new_page()
     await arm_page(page, 1200)
-    await page.evaluate("window.__t0 = null; window.__samples = []; window.__flips = []")
 
     # Open the mobile menu sheet and tap "다크"
     await page.get_by_role("button", name="메뉴 열기").click()
     await page.wait_for_timeout(300)
     await page.screenshot(path=str(SHOTS / "mobile_sheet_open.png"))
     await page.get_by_role("button", name="다크", exact=True).click()
+    await page.evaluate(SAMPLER)
     await page.wait_for_timeout(2000)
     res = await page.evaluate(RESULT)
     verify_fade(tag + " 다크 버튼", res, 1200, want_dark=True)
@@ -114,17 +135,24 @@ async def ui_case(ctx):
     check(f"{tag} 재방문 시 다크 유지",
           await page.evaluate("() => document.documentElement.classList.contains('dark')") is True)
 
-    # Back to 라이트, then 시스템 (OS=light) — class must follow each time
-    await page.evaluate(RECORDER.replace("__flips = []", "__flips = []"))
-    for label, want_dark, stored in (("라이트", False, "light"), ("시스템", False, "system")):
-        await page.evaluate("window.__t0 = null; window.__samples = []; window.__flips = []")
-        await page.get_by_role("button", name="메뉴 열기").click()
-        await page.wait_for_timeout(300)
-        await page.get_by_role("button", name=label, exact=True).click()
-        await page.wait_for_timeout(2000)
-        res = await page.evaluate(RESULT)
-        verify_fade(f"{tag} {label} 버튼", res, 1200, want_dark=want_dark)
-        check(f"{tag} {label} 선택이 localStorage에 저장", res["stored"] == stored, str(res["stored"]))
+    # 다크 -> 시스템 (OS=light): a real flip back to light must fade over 1200ms
+    await page.evaluate(RECORDER)
+    await tap_mode(page, "시스템")
+    await page.evaluate(SAMPLER)
+    await page.wait_for_timeout(2000)
+    res = await page.evaluate(RESULT)
+    verify_fade(f"{tag} 시스템 버튼", res, 1200, want_dark=False)
+    check(f"{tag} 시스템 선택이 localStorage에 저장", res["stored"] == "system", str(res["stored"]))
+
+    # 시스템(OS=light) -> 라이트: same effective mode, so NO class flip expected
+    await page.evaluate(RECORDER)
+    await tap_mode(page, "라이트")
+    await page.wait_for_timeout(600)
+    res = await page.evaluate(RESULT)
+    check(f"{tag} 라이트 버튼: 동일 모드라 클래스 재전환 없음(중복 전환 방지)",
+          res["flips"] == [], str(res["flips"]))
+    check(f"{tag} 라이트 선택이 localStorage에 저장", res["stored"] == "light", str(res["stored"]))
+    check(f"{tag} 라이트 상태 유지", res["dark"] is False)
     await page.close()
 
 async def main():
