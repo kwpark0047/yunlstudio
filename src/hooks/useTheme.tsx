@@ -115,26 +115,19 @@ function applyThemeToDOM(theme: ThemeSettings) {
     root.classList.toggle("dark", effective === "dark");
   }
 
-  // Apply custom colors as CSS variables (only override if different from defaults)
-  root.style.setProperty("--primary", theme.colors.primary);
-  root.style.setProperty("--secondary", theme.colors.secondary);
-  root.style.setProperty("--accent", theme.colors.accent);
-  root.style.setProperty("--background", theme.colors.background);
-  root.style.setProperty("--foreground", theme.colors.foreground);
-
-  // Apply text colors
-  if (theme.colors.headingColor) {
-    root.style.setProperty("--heading-color", theme.colors.headingColor);
-  }
-  if (theme.colors.bodyColor) {
-    root.style.setProperty("--body-color", theme.colors.bodyColor);
-  }
-  if (theme.colors.mutedColor) {
-    root.style.setProperty("--muted-foreground", theme.colors.mutedColor);
-  }
-  if (theme.colors.linkColor) {
-    root.style.setProperty("--link-color", theme.colors.linkColor);
-  }
+  // Custom palette is scoped to light mode (:root:not(.dark)) so the dark
+  // tokens from the stylesheet still apply when dark mode is active.
+  const colorVars = [
+    `--primary: ${theme.colors.primary};`,
+    `--secondary: ${theme.colors.secondary};`,
+    `--accent: ${theme.colors.accent};`,
+    `--background: ${theme.colors.background};`,
+    `--foreground: ${theme.colors.foreground};`,
+  ];
+  if (theme.colors.headingColor) colorVars.push(`--heading-color: ${theme.colors.headingColor};`);
+  if (theme.colors.bodyColor) colorVars.push(`--body-color: ${theme.colors.bodyColor};`);
+  if (theme.colors.mutedColor) colorVars.push(`--muted-foreground: ${theme.colors.mutedColor};`);
+  if (theme.colors.linkColor) colorVars.push(`--link-color: ${theme.colors.linkColor};`);
 
   // Apply fonts
   root.style.setProperty("--font-heading", `'${theme.fonts.heading}', serif`);
@@ -147,8 +140,11 @@ function applyThemeToDOM(theme: ThemeSettings) {
     const bodyColor = theme.colors.bodyColor ? `color: hsl(${theme.colors.bodyColor}) !important;` : "";
     const linkColor = theme.colors.linkColor ? `a:not([class]) { color: hsl(${theme.colors.linkColor}) !important; }` : "";
     style.textContent = `
-      h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; ${headingColor} }
-      body { font-family: '${theme.fonts.body}', sans-serif !important; ${bodyColor} }
+      :root:not(.dark) { ${colorVars.join(" ")} }
+      h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; }
+      body { font-family: '${theme.fonts.body}', sans-serif !important; }
+      :root:not(.dark) h1, :root:not(.dark) h2, :root:not(.dark) h3, :root:not(.dark) h4, :root:not(.dark) h5, :root:not(.dark) h6 { ${headingColor} }
+      :root:not(.dark) body { ${bodyColor} }
       ${linkColor}
     `;
   }

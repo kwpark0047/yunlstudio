@@ -148,7 +148,7 @@ const Gallery = () => {
                     className="group cursor-pointer"
                     onClick={() => setSelectedArtwork(artwork)}
                   >
-                    <div className="aspect-square overflow-hidden rounded-sm bg-warm/40 transition-all group-hover:shadow-lg">
+                    <div className="theme-transition aspect-square overflow-hidden rounded-sm bg-warm/40 group-hover:shadow-lg">
                       <div className="relative h-full w-full">
                       <img
                         src={artwork.image_url}
