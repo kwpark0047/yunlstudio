@@ -423,8 +423,8 @@ const AdminGallery = () => {
                       className="pointer-events-none absolute left-1/2 top-1/2 w-2/3 max-w-[160px] -translate-x-1/2 -translate-y-1/2 -rotate-12 select-none opacity-90 drop-shadow-md"
                     />
                   )}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
-                    <Eye className="h-8 w-8 text-white opacity-0 drop-shadow-md transition-opacity group-hover:opacity-100" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-foreground/0 transition-colors group-hover:bg-foreground/25">
+                    <Eye className="h-8 w-8 text-background opacity-0 drop-shadow-md transition-opacity group-hover:opacity-100" />
                   </div>
                 </div>
                 <div className="p-3">
