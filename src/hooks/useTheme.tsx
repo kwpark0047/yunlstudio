@@ -141,8 +141,8 @@ function applyThemeToDOM(theme: ThemeSettings) {
     const linkColor = theme.colors.linkColor ? `a:not([class]) { color: hsl(${theme.colors.linkColor}) !important; }` : "";
     style.textContent = `
       :root:not(.dark) { ${colorVars.join(" ")} }
-      h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; ${headingColor} }
-      body { font-family: '${theme.fonts.body}', sans-serif !important; ${bodyColor} }
+      :root:not(.dark) h1, :root:not(.dark) h2, :root:not(.dark) h3, :root:not(.dark) h4, :root:not(.dark) h5, :root:not(.dark) h6 { font-family: '${theme.fonts.heading}', serif !important; ${headingColor} }
+      :root:not(.dark) body { font-family: '${theme.fonts.body}', sans-serif !important; ${bodyColor} }
       ${linkColor}
     `;
   }
