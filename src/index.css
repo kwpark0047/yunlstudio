@@ -161,7 +161,14 @@
   nav,
   aside,
   main,
-  [data-theme-fade] {
+  [data-theme-fade],
+  [class*="bg-card"],
+  [class*="bg-background"],
+  [class*="bg-muted"],
+  [class*="bg-secondary"],
+  [class*="bg-accent"],
+  [class*="bg-warm"],
+  [class*="bg-popover"] {
     transition-property: background-color, color, border-color, box-shadow, fill, stroke;
     transition-duration: var(--theme-fade-duration, 500ms);
     transition-timing-function: ease;
