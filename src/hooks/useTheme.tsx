@@ -140,6 +140,7 @@ function applyThemeToDOM(theme: ThemeSettings) {
     const bodyColor = theme.colors.bodyColor ? `color: hsl(${theme.colors.bodyColor}) !important;` : "";
     const linkColor = theme.colors.linkColor ? `a:not([class]) { color: hsl(${theme.colors.linkColor}) !important; }` : "";
     style.textContent = `
+      :root:not(.dark) { ${colorVars.join(" ")} }
       h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; ${headingColor} }
       body { font-family: '${theme.fonts.body}', sans-serif !important; ${bodyColor} }
       ${linkColor}
