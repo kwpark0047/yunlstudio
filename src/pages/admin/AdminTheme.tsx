@@ -801,6 +801,79 @@ const AdminTheme = () => {
         </CardContent>
       </Card>
 
+      {/* Section Colors */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">메인 섹션 색상</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <p className="text-sm text-muted-foreground">
+            메인 페이지 섹션별로 배경/글자 색상을 라이트·다크 모드 각각 지정합니다. 비워두면 기본 테마 색상이 사용되며, 테마 전환 시 자동으로 해당 모드의 색상으로 페이드됩니다.
+          </p>
+          {Object.keys(SECTION_LABELS).map((sectionKey) => (
+            <div key={sectionKey} className="rounded-lg border border-border/60 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <Label className="text-sm font-medium">{SECTION_LABELS[sectionKey]}</Label>
+                <Button variant="ghost" size="sm" onClick={() => resetSectionColors(sectionKey)}>
+                  초기화
+                </Button>
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {(["light", "dark"] as const).map((mode) => (
+                  <div key={mode} className="space-y-3">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      {mode === "light" ? "라이트 모드" : "다크 모드"}
+                    </p>
+                    {(["background", "foreground"] as const).map((field) => {
+                      const value = theme.sectionColors?.[sectionKey]?.[mode]?.[field] || "";
+                      return (
+                        <div key={field} className="space-y-1.5">
+                          <Label className="text-xs">
+                            {field === "background" ? "배경 색상" : "글자 색상"}
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="color"
+                              value={value ? hslToHex(value) : mode === "dark" ? "#171717" : "#ffffff"}
+                              onChange={(e) =>
+                                updateSectionColor(sectionKey, mode, field, hexToHsl(e.target.value))
+                              }
+                              className="h-9 w-12 cursor-pointer rounded border border-border"
+                            />
+                            <Input
+                              value={value}
+                              onChange={(e) =>
+                                updateSectionColor(sectionKey, mode, field, e.target.value)
+                              }
+                              placeholder="비워두면 기본값"
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div
+                      className="flex h-14 items-center justify-center rounded border border-border/60 text-xs"
+                      style={{
+                        backgroundColor: theme.sectionColors?.[sectionKey]?.[mode]?.background
+                          ? `hsl(${theme.sectionColors[sectionKey][mode]!.background})`
+                          : undefined,
+                        color: theme.sectionColors?.[sectionKey]?.[mode]?.foreground
+                          ? `hsl(${theme.sectionColors[sectionKey][mode]!.foreground})`
+                          : undefined,
+                      }}
+                    >
+                      미리보기 텍스트
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+
       {/* Font Settings */}
       <Card>
         <CardHeader>
