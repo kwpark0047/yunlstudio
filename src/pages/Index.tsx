@@ -31,8 +31,13 @@ const Index = () => {
       <main className="flex-1">
         {layout.sections.map((key) => {
           const Component = SECTION_MAP[key];
-          return Component ? <Component key={key} /> : null;
+          return Component ? (
+            <div key={key} data-section={key} className="theme-transition">
+              <Component />
+            </div>
+          ) : null;
         })}
+
       </main>
       <Footer />
     </div>
