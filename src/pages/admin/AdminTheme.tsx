@@ -226,6 +226,28 @@ const AdminTheme = () => {
     });
   };
 
+  const updateSectionColor = (
+    section: string,
+    mode: "light" | "dark",
+    field: "background" | "foreground",
+    value: string,
+  ) => {
+    const current: SectionColorMap = theme.sectionColors ?? {};
+    const entry = current[section] ?? {};
+    const modeColors = { ...(entry[mode] ?? {}), [field]: value || undefined };
+    setTheme({
+      ...theme,
+      sectionColors: { ...current, [section]: { ...entry, [mode]: modeColors } },
+    });
+  };
+
+  const resetSectionColors = (section: string) => {
+    const current: SectionColorMap = { ...(theme.sectionColors ?? {}) };
+    delete current[section];
+    setTheme({ ...theme, sectionColors: current });
+  };
+
+
   const handleSaveTheme = async () => {
     setSaving(true);
     try {
