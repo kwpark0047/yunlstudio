@@ -21,13 +21,25 @@ export interface ThemeFonts {
 
 export type ThemeMode = "light" | "dark" | "system";
 
+/** Background / text override for a single homepage section. */
+export interface SectionColor {
+  background?: string;
+  foreground?: string;
+}
+
+/** Per-section overrides, split by light and dark theme. */
+export type SectionColorMap = Record<string, { light?: SectionColor; dark?: SectionColor }>;
+
 export interface ThemeSettings {
   mode: ThemeMode;
   colors: ThemeColors;
   fonts: ThemeFonts;
   /** Light/dark fade animation duration in milliseconds. */
   transitionDuration?: number;
+  /** Section-level background/text colors keyed by homepage section id. */
+  sectionColors?: SectionColorMap;
 }
+
 
 export interface HomepageLayout {
   sections: string[];
@@ -146,9 +158,41 @@ function applyThemeToDOM(theme: ThemeSettings) {
       :root:not(.dark) h1, :root:not(.dark) h2, :root:not(.dark) h3, :root:not(.dark) h4, :root:not(.dark) h5, :root:not(.dark) h6 { ${headingColor} }
       :root:not(.dark) body { ${bodyColor} }
       ${linkColor}
+      ${buildSectionColorCss(theme.sectionColors)}
     `;
   }
 }
+
+/**
+ * Builds scoped CSS for per-section background/text colors.
+ * Light overrides apply under `:root:not(.dark)`, dark overrides under `.dark`,
+ * so the section colors always follow the active theme.
+ */
+export function buildSectionColorCss(map?: SectionColorMap): string {
+  if (!map) return "";
+  const rules: string[] = [];
+  for (const [key, modes] of Object.entries(map)) {
+    if (!/^[a-z0-9_-]+$/i.test(key)) continue;
+    (["light", "dark"] as const).forEach((m) => {
+      const c = modes?.[m];
+      if (!c || (!c.background && !c.foreground)) return;
+      const scope = m === "dark" ? ".dark" : ":root:not(.dark)";
+      const sel = `${scope} [data-section="${key}"]`;
+      const decl: string[] = [];
+      if (c.background) decl.push(`background-color: hsl(${c.background}) !important;`);
+      if (c.foreground) decl.push(`color: hsl(${c.foreground}) !important;`);
+      rules.push(`${sel} { ${decl.join(" ")} }`);
+      if (c.foreground) {
+        rules.push(
+          `${sel} :is(h1,h2,h3,h4,h5,h6,p,span,li,a) { color: inherit !important; }`,
+          `${sel} :is(.text-muted-foreground,[class*="text-muted-foreground"]) { color: inherit !important; opacity: 0.75; }`,
+        );
+      }
+    });
+  }
+  return rules.join("\n");
+}
+
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
