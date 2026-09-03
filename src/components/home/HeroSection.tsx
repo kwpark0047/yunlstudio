@@ -8,7 +8,10 @@ const HeroSection = () => {
   return (
     <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden">
       {/* Subtle texture overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background" />
+      <div
+        data-theme-overlay
+        className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background"
+      />
 
       <div className="container relative z-10 mx-auto px-4 text-center md:px-8">
         {/* 3D Logo */}
