@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useTheme, ThemeSettings, ThemeColors, HomepageLayout, ThemeMode } from "@/hooks/useTheme";
+import { useTheme, ThemeSettings, ThemeColors, HomepageLayout, ThemeMode, SectionColorMap } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
