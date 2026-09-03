@@ -182,6 +182,11 @@ export function buildSectionColorCss(map?: SectionColorMap): string {
       if (c.background) decl.push(`background-color: hsl(${c.background}) !important;`);
       if (c.foreground) decl.push(`color: hsl(${c.foreground}) !important;`);
       rules.push(`${sel} { ${decl.join(" ")} }`);
+      if (c.background) {
+        // Decorative gradient overlays would hide the configured section color.
+        rules.push(`${sel} [data-theme-overlay] { opacity: 0; }`);
+      }
+
       if (c.foreground) {
         rules.push(
           `${sel} :is(h1,h2,h3,h4,h5,h6,p,span,li,a) { color: inherit !important; }`,
