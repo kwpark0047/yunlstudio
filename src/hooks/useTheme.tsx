@@ -21,13 +21,25 @@ export interface ThemeFonts {
 
 export type ThemeMode = "light" | "dark" | "system";
 
+/** Background / text override for a single homepage section. */
+export interface SectionColor {
+  background?: string;
+  foreground?: string;
+}
+
+/** Per-section overrides, split by light and dark theme. */
+export type SectionColorMap = Record<string, { light?: SectionColor; dark?: SectionColor }>;
+
 export interface ThemeSettings {
   mode: ThemeMode;
   colors: ThemeColors;
   fonts: ThemeFonts;
   /** Light/dark fade animation duration in milliseconds. */
   transitionDuration?: number;
+  /** Section-level background/text colors keyed by homepage section id. */
+  sectionColors?: SectionColorMap;
 }
+
 
 export interface HomepageLayout {
   sections: string[];
