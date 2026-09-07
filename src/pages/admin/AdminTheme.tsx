@@ -219,12 +219,24 @@ const AdminTheme = () => {
   const MAX_SIZE_MB = 5;
   const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
 
-  const updateColor = (key: keyof ThemeColors, hex: string) => {
-    setTheme({
-      ...theme,
-      colors: { ...theme.colors, [key]: hexToHsl(hex) },
-    });
+  const paletteColors: Partial<ThemeColors> =
+    paletteMode === "dark" ? theme.darkColors ?? {} : theme.colors;
+
+  const setPaletteValue = (key: keyof ThemeColors, value: string | undefined) => {
+    if (paletteMode === "dark") {
+      setTheme({
+        ...theme,
+        darkColors: { ...(theme.darkColors ?? {}), [key]: value },
+      });
+    } else {
+      setTheme({ ...theme, colors: { ...theme.colors, [key]: value as string } });
+    }
   };
+
+  const updateColor = (key: keyof ThemeColors, hex: string) => {
+    setPaletteValue(key, hexToHsl(hex));
+  };
+
 
   const updateSectionColor = (
     section: string,
