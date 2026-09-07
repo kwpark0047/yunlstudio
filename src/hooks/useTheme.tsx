@@ -32,13 +32,17 @@ export type SectionColorMap = Record<string, { light?: SectionColor; dark?: Sect
 
 export interface ThemeSettings {
   mode: ThemeMode;
+  /** Palette used while light mode is active. */
   colors: ThemeColors;
+  /** Optional palette used while dark mode is active (falls back to stylesheet defaults). */
+  darkColors?: Partial<ThemeColors>;
   fonts: ThemeFonts;
   /** Light/dark fade animation duration in milliseconds. */
   transitionDuration?: number;
   /** Section-level background/text colors keyed by homepage section id. */
   sectionColors?: SectionColorMap;
 }
+
 
 
 export interface HomepageLayout {
