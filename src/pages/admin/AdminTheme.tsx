@@ -734,42 +734,76 @@ const AdminTheme = () => {
         </CardContent>
       </Card>
 
+      {/* Palette mode switch */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">팔레트 편집 모드</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={paletteMode === "light" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPaletteMode("light")}
+            >
+              <Sun className="mr-2 h-4 w-4" /> 라이트 색상
+            </Button>
+            <Button
+              variant={paletteMode === "dark" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPaletteMode("dark")}
+            >
+              <Moon className="mr-2 h-4 w-4" /> 다크 색상
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            라이트와 다크 색상은 따로 저장되어, 다크 모드에서 라이트 색상이 덮어씌워지지 않습니다.
+            {paletteMode === "dark" && " 다크 값을 비워두면 기본 다크 색상이 사용됩니다."}
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Color Settings */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">색상 팔레트</CardTitle>
+          <CardTitle className="text-lg">
+            색상 팔레트 · {paletteMode === "dark" ? "다크" : "라이트"}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {COLOR_FIELDS.map(({ key, label }) => (
-              <div key={key} className="space-y-2">
-                <Label className="text-sm">{label}</Label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    value={hslToHex(theme.colors[key])}
-                    onChange={(e) => updateColor(key, e.target.value)}
-                    className="h-10 w-14 cursor-pointer rounded border border-border"
-                  />
-                  <Input
-                    value={theme.colors[key]}
-                    onChange={(e) =>
-                      setTheme({
-                        ...theme,
-                        colors: { ...theme.colors, [key]: e.target.value },
-                      })
-                    }
-                    placeholder="H S% L%"
-                    className="font-mono text-xs"
+            {COLOR_FIELDS.map(({ key, label }) => {
+              const value = paletteColors[key] || "";
+              return (
+                <div key={key} className="space-y-2">
+                  <Label className="text-sm">{label}</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={value ? hslToHex(value) : "#000000"}
+                      onChange={(e) => updateColor(key, e.target.value)}
+                      className="h-10 w-14 cursor-pointer rounded border border-border"
+                    />
+                    <Input
+                      value={value}
+                      onChange={(e) => setPaletteValue(key, e.target.value)}
+                      placeholder={paletteMode === "dark" ? "비워두면 기본값" : "H S% L%"}
+                      className="font-mono text-xs"
+                    />
+                    {paletteMode === "dark" && value && (
+                      <Button variant="ghost" size="sm" onClick={() => setPaletteValue(key, undefined)}>
+                        초기화
+                      </Button>
+                    )}
+                  </div>
+                  {/* Preview swatch */}
+                  <div
+                    className="h-6 w-full rounded border border-border"
+                    style={{ backgroundColor: value ? `hsl(${value})` : "transparent" }}
                   />
                 </div>
-                {/* Preview swatch */}
-                <div
-                  className="h-6 w-full rounded"
-                  style={{ backgroundColor: `hsl(${theme.colors[key]})` }}
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </CardContent>
       </Card>
@@ -777,7 +811,9 @@ const AdminTheme = () => {
       {/* Text Color Settings */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">텍스트 색상</CardTitle>
+          <CardTitle className="text-lg">
+            텍스트 색상 · {paletteMode === "dark" ? "다크" : "라이트"}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
@@ -785,7 +821,7 @@ const AdminTheme = () => {
           </p>
           <div className="grid gap-6 sm:grid-cols-2">
             {TEXT_COLOR_FIELDS.map(({ key, label, description }) => {
-              const value = theme.colors[key] || "";
+              const value = paletteColors[key] || "";
               return (
                 <div key={key} className="space-y-2">
                   <Label className="text-sm font-medium">{label}</Label>
@@ -799,26 +835,12 @@ const AdminTheme = () => {
                     />
                     <Input
                       value={value}
-                      onChange={(e) =>
-                        setTheme({
-                          ...theme,
-                          colors: { ...theme.colors, [key]: e.target.value },
-                        })
-                      }
+                      onChange={(e) => setPaletteValue(key, e.target.value)}
                       placeholder="비워두면 기본값"
                       className="font-mono text-xs"
                     />
                     {value && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setTheme({
-                            ...theme,
-                            colors: { ...theme.colors, [key]: undefined as unknown as string },
-                          })
-                        }
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => setPaletteValue(key, undefined)}>
                         초기화
                       </Button>
                     )}
@@ -834,6 +856,7 @@ const AdminTheme = () => {
               );
             })}
           </div>
+
         </CardContent>
       </Card>
 
