@@ -131,41 +131,53 @@ function applyThemeToDOM(theme: ThemeSettings) {
     root.classList.toggle("dark", effective === "dark");
   }
 
-  // Custom palette is scoped to light mode (:root:not(.dark)) so the dark
-  // tokens from the stylesheet still apply when dark mode is active.
-  const colorVars = [
-    `--primary: ${theme.colors.primary};`,
-    `--secondary: ${theme.colors.secondary};`,
-    `--accent: ${theme.colors.accent};`,
-    `--background: ${theme.colors.background};`,
-    `--foreground: ${theme.colors.foreground};`,
-  ];
-  if (theme.colors.headingColor) colorVars.push(`--heading-color: ${theme.colors.headingColor};`);
-  if (theme.colors.bodyColor) colorVars.push(`--body-color: ${theme.colors.bodyColor};`);
-  if (theme.colors.mutedColor) colorVars.push(`--muted-foreground: ${theme.colors.mutedColor};`);
-  if (theme.colors.linkColor) colorVars.push(`--link-color: ${theme.colors.linkColor};`);
-
   // Apply fonts
   root.style.setProperty("--font-heading", `'${theme.fonts.heading}', serif`);
   root.style.setProperty("--font-body", `'${theme.fonts.body}', sans-serif`);
 
-  // Update heading font-family + text colors
+  // Light and dark palettes are scoped separately so a light custom color can
+  // never bleed into dark mode (and vice versa).
   const style = document.getElementById("dynamic-theme-fonts");
   if (style) {
-    const headingColor = theme.colors.headingColor ? `color: hsl(${theme.colors.headingColor}) !important;` : "";
-    const bodyColor = theme.colors.bodyColor ? `color: hsl(${theme.colors.bodyColor}) !important;` : "";
-    const linkColor = theme.colors.linkColor ? `a:not([class]) { color: hsl(${theme.colors.linkColor}) !important; }` : "";
     style.textContent = `
-      :root:not(.dark) { ${colorVars.join(" ")} }
+      ${buildPaletteCss(":root:not(.dark)", theme.colors)}
+      ${buildPaletteCss(".dark", theme.darkColors)}
       h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; }
       body { font-family: '${theme.fonts.body}', sans-serif !important; }
-      :root:not(.dark) h1, :root:not(.dark) h2, :root:not(.dark) h3, :root:not(.dark) h4, :root:not(.dark) h5, :root:not(.dark) h6 { ${headingColor} }
-      :root:not(.dark) body { ${bodyColor} }
-      ${linkColor}
       ${buildSectionColorCss(theme.sectionColors)}
     `;
   }
 }
+
+/** Builds the CSS variables + text color rules for one palette scope. */
+export function buildPaletteCss(scope: string, colors?: Partial<ThemeColors>): string {
+  if (!colors) return "";
+  const vars: string[] = [];
+  const push = (name: string, value?: string) => {
+    if (value) vars.push(`--${name}: ${value};`);
+  };
+  push("primary", colors.primary);
+  push("secondary", colors.secondary);
+  push("accent", colors.accent);
+  push("background", colors.background);
+  push("foreground", colors.foreground);
+  push("heading-color", colors.headingColor);
+  push("body-color", colors.bodyColor);
+  push("muted-foreground", colors.mutedColor);
+  push("link-color", colors.linkColor);
+
+  const rules: string[] = [];
+  if (vars.length) rules.push(`${scope} { ${vars.join(" ")} }`);
+  if (colors.headingColor) {
+    rules.push(`${scope} :is(h1,h2,h3,h4,h5,h6) { color: hsl(${colors.headingColor}) !important; }`);
+  }
+  if (colors.bodyColor) rules.push(`${scope} body { color: hsl(${colors.bodyColor}) !important; }`);
+  if (colors.linkColor) {
+    rules.push(`${scope} a:not([class]) { color: hsl(${colors.linkColor}) !important; }`);
+  }
+  return rules.join("\n");
+}
+
 
 /**
  * Builds scoped CSS for per-section background/text colors.
