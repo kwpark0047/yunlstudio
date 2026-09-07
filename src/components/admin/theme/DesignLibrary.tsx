@@ -1,0 +1,410 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { LibraryBig, Check } from "lucide-react";
+import { ThemeColors, ThemeSettings, SectionColorMap } from "@/hooks/useTheme";
+
+export interface DesignCombo {
+  id: string;
+  name: string;
+  description: string;
+  fonts: { heading: string; body: string };
+  light: ThemeColors;
+  dark: Partial<ThemeColors>;
+  sectionColors: SectionColorMap;
+  /** Gradient stops (HSL triples) used for the hero band in preview and apply. */
+  gradient: { light: [string, string]; dark: [string, string] };
+}
+
+const gradientCss = (stops: [string, string]) =>
+  `linear-gradient(135deg, hsl(${stops[0]}), hsl(${stops[1]}))`;
+
+/** Curated design combinations: palette + section colors + fonts + gradient. */
+export const DESIGN_COMBOS: DesignCombo[] = [
+  {
+    id: "warm-clay",
+    name: "웜 클레이",
+    description: "테라코타 톤의 따뜻한 기본 조합",
+    fonts: { heading: "Noto Serif KR", body: "Noto Sans KR" },
+    light: {
+      primary: "20 90% 48%",
+      secondary: "0 0% 32%",
+      accent: "30 60% 92%",
+      background: "32 30% 97%",
+      foreground: "24 20% 12%",
+      headingColor: "22 40% 18%",
+      bodyColor: "24 12% 25%",
+      mutedColor: "24 10% 45%",
+      linkColor: "20 80% 42%",
+    },
+    dark: {
+      primary: "22 80% 58%",
+      secondary: "0 0% 70%",
+      accent: "22 25% 22%",
+      background: "24 14% 9%",
+      foreground: "30 20% 92%",
+      headingColor: "30 30% 94%",
+      bodyColor: "30 12% 84%",
+      mutedColor: "28 8% 62%",
+      linkColor: "24 80% 68%",
+    },
+    sectionColors: {
+      hero: { light: { background: "30 45% 94%", foreground: "22 40% 18%" }, dark: { background: "22 18% 13%", foreground: "30 25% 92%" } },
+      gallery_preview: { light: { background: "32 30% 97%" }, dark: { background: "24 14% 9%" } },
+      studio_preview: { light: { background: "28 35% 95%" }, dark: { background: "22 12% 12%" } },
+      recent_posts: { light: { background: "32 30% 97%" }, dark: { background: "24 14% 9%" } },
+    },
+    gradient: { light: ["30 60% 92%", "18 70% 84%"], dark: ["22 25% 20%", "14 35% 26%"] },
+  },
+  {
+    id: "sage-linen",
+    name: "세이지 리넨",
+    description: "차분한 초록빛 자연 톤",
+    fonts: { heading: "Libre Caslon Text", body: "Noto Sans KR" },
+    light: {
+      primary: "150 30% 34%",
+      secondary: "150 8% 38%",
+      accent: "140 25% 90%",
+      background: "60 20% 97%",
+      foreground: "150 15% 14%",
+      headingColor: "155 25% 18%",
+      bodyColor: "150 10% 26%",
+      mutedColor: "150 8% 46%",
+      linkColor: "150 40% 32%",
+    },
+    dark: {
+      primary: "148 40% 55%",
+      secondary: "150 6% 68%",
+      accent: "152 18% 20%",
+      background: "155 14% 8%",
+      foreground: "140 15% 92%",
+      headingColor: "140 20% 94%",
+      bodyColor: "145 10% 84%",
+      mutedColor: "148 8% 62%",
+      linkColor: "148 45% 62%",
+    },
+    sectionColors: {
+      hero: { light: { background: "140 25% 92%", foreground: "155 25% 18%" }, dark: { background: "155 16% 12%", foreground: "140 18% 92%" } },
+      gallery_preview: { light: { background: "60 20% 97%" }, dark: { background: "155 14% 8%" } },
+      studio_preview: { light: { background: "120 15% 95%" }, dark: { background: "152 14% 11%" } },
+      recent_posts: { light: { background: "60 20% 97%" }, dark: { background: "155 14% 8%" } },
+    },
+    gradient: { light: ["140 30% 90%", "170 25% 84%"], dark: ["152 20% 18%", "170 22% 24%"] },
+  },
+  {
+    id: "ink-paper",
+    name: "잉크 페이퍼",
+    description: "고대비 흑백 미니멀",
+    fonts: { heading: "Noto Serif KR", body: "Roboto" },
+    light: {
+      primary: "0 0% 10%",
+      secondary: "0 0% 40%",
+      accent: "0 0% 93%",
+      background: "0 0% 99%",
+      foreground: "0 0% 8%",
+      headingColor: "0 0% 6%",
+      bodyColor: "0 0% 22%",
+      mutedColor: "0 0% 48%",
+      linkColor: "0 0% 12%",
+    },
+    dark: {
+      primary: "0 0% 94%",
+      secondary: "0 0% 66%",
+      accent: "0 0% 18%",
+      background: "0 0% 6%",
+      foreground: "0 0% 96%",
+      headingColor: "0 0% 98%",
+      bodyColor: "0 0% 86%",
+      mutedColor: "0 0% 60%",
+      linkColor: "0 0% 92%",
+    },
+    sectionColors: {
+      hero: { light: { background: "0 0% 95%", foreground: "0 0% 8%" }, dark: { background: "0 0% 11%", foreground: "0 0% 96%" } },
+      gallery_preview: { light: { background: "0 0% 99%" }, dark: { background: "0 0% 6%" } },
+      studio_preview: { light: { background: "0 0% 96%" }, dark: { background: "0 0% 10%" } },
+      recent_posts: { light: { background: "0 0% 99%" }, dark: { background: "0 0% 6%" } },
+    },
+    gradient: { light: ["0 0% 96%", "0 0% 88%"], dark: ["0 0% 14%", "0 0% 22%"] },
+  },
+  {
+    id: "dusty-rose",
+    name: "더스티 로즈",
+    description: "부드러운 파스텔 로즈 톤",
+    fonts: { heading: "Noto Serif KR", body: "Noto Sans KR" },
+    light: {
+      primary: "345 45% 52%",
+      secondary: "340 12% 40%",
+      accent: "345 45% 93%",
+      background: "350 30% 98%",
+      foreground: "340 20% 14%",
+      headingColor: "342 30% 20%",
+      bodyColor: "340 10% 28%",
+      mutedColor: "340 8% 48%",
+      linkColor: "345 50% 46%",
+    },
+    dark: {
+      primary: "345 55% 68%",
+      secondary: "340 8% 68%",
+      accent: "342 20% 22%",
+      background: "340 14% 9%",
+      foreground: "345 18% 93%",
+      headingColor: "345 22% 95%",
+      bodyColor: "345 10% 85%",
+      mutedColor: "342 8% 62%",
+      linkColor: "345 55% 72%",
+    },
+    sectionColors: {
+      hero: { light: { background: "345 45% 94%", foreground: "342 30% 20%" }, dark: { background: "340 18% 13%", foreground: "345 20% 93%" } },
+      gallery_preview: { light: { background: "350 30% 98%" }, dark: { background: "340 14% 9%" } },
+      studio_preview: { light: { background: "348 35% 96%" }, dark: { background: "342 14% 12%" } },
+      recent_posts: { light: { background: "350 30% 98%" }, dark: { background: "340 14% 9%" } },
+    },
+    gradient: { light: ["345 50% 92%", "20 55% 88%"], dark: ["342 22% 20%", "18 28% 24%"] },
+  },
+  {
+    id: "midnight-blue",
+    name: "미드나잇 블루",
+    description: "깊은 남색의 차분한 갤러리 톤",
+    fonts: { heading: "Libre Caslon Text", body: "Roboto" },
+    light: {
+      primary: "215 60% 40%",
+      secondary: "215 12% 40%",
+      accent: "212 45% 92%",
+      background: "210 30% 98%",
+      foreground: "215 25% 13%",
+      headingColor: "215 35% 18%",
+      bodyColor: "215 12% 26%",
+      mutedColor: "215 10% 48%",
+      linkColor: "215 65% 42%",
+    },
+    dark: {
+      primary: "212 70% 66%",
+      secondary: "215 8% 68%",
+      accent: "215 25% 20%",
+      background: "218 26% 8%",
+      foreground: "210 20% 93%",
+      headingColor: "210 25% 95%",
+      bodyColor: "212 12% 85%",
+      mutedColor: "213 10% 62%",
+      linkColor: "212 70% 70%",
+    },
+    sectionColors: {
+      hero: { light: { background: "212 45% 93%", foreground: "215 35% 18%" }, dark: { background: "218 28% 12%", foreground: "210 22% 93%" } },
+      gallery_preview: { light: { background: "210 30% 98%" }, dark: { background: "218 26% 8%" } },
+      studio_preview: { light: { background: "210 35% 96%" }, dark: { background: "218 24% 11%" } },
+      recent_posts: { light: { background: "210 30% 98%" }, dark: { background: "218 26% 8%" } },
+    },
+    gradient: { light: ["212 50% 92%", "190 45% 88%"], dark: ["218 30% 18%", "196 35% 22%"] },
+  },
+  {
+    id: "sand-mono",
+    name: "샌드 모노",
+    description: "모노 서체의 모던 편집 스타일",
+    fonts: { heading: "Roboto Mono", body: "Noto Sans KR" },
+    light: {
+      primary: "40 65% 42%",
+      secondary: "40 8% 38%",
+      accent: "42 50% 90%",
+      background: "45 35% 97%",
+      foreground: "40 20% 13%",
+      headingColor: "40 35% 18%",
+      bodyColor: "40 10% 26%",
+      mutedColor: "40 8% 47%",
+      linkColor: "40 70% 38%",
+    },
+    dark: {
+      primary: "42 75% 60%",
+      secondary: "40 8% 68%",
+      accent: "40 20% 20%",
+      background: "40 14% 8%",
+      foreground: "44 18% 93%",
+      headingColor: "44 22% 95%",
+      bodyColor: "44 10% 85%",
+      mutedColor: "42 8% 62%",
+      linkColor: "42 75% 66%",
+    },
+    sectionColors: {
+      hero: { light: { background: "42 50% 92%", foreground: "40 35% 18%" }, dark: { background: "40 18% 12%", foreground: "44 20% 93%" } },
+      gallery_preview: { light: { background: "45 35% 97%" }, dark: { background: "40 14% 8%" } },
+      studio_preview: { light: { background: "44 40% 95%" }, dark: { background: "40 14% 11%" } },
+      recent_posts: { light: { background: "45 35% 97%" }, dark: { background: "40 14% 8%" } },
+    },
+    gradient: { light: ["42 55% 90%", "24 50% 86%"], dark: ["40 22% 18%", "22 26% 22%"] },
+  },
+];
+
+interface ComboPreviewProps {
+  combo: DesignCombo;
+  dark: boolean;
+}
+
+/** Miniature homepage rendering of one design combination. */
+const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
+  const p = dark ? { ...combo.light, ...combo.dark } : combo.light;
+  const sec = (key: string) => {
+    const c = combo.sectionColors[key]?.[dark ? "dark" : "light"];
+    return {
+      backgroundColor: c?.background ? `hsl(${c.background})` : `hsl(${p.background})`,
+      color: c?.foreground ? `hsl(${c.foreground})` : `hsl(${p.bodyColor ?? p.foreground})`,
+    };
+  };
+
+  return (
+    <div
+      className="overflow-hidden rounded-md border transition-colors duration-500"
+      style={{ borderColor: `hsl(${p.mutedColor ?? p.secondary} / 0.35)`, backgroundColor: `hsl(${p.background})` }}
+      aria-label={`${combo.name} 미리보기`}
+    >
+      {/* hero band with gradient */}
+      <div
+        className="relative px-3 py-4"
+        style={{ ...sec("hero"), backgroundImage: gradientCss(dark ? combo.gradient.dark : combo.gradient.light) }}
+      >
+        <div
+          className="text-[13px] leading-tight"
+          style={{ fontFamily: `'${combo.fonts.heading}', serif`, color: `hsl(${p.headingColor ?? p.foreground})` }}
+        >
+          연 스튜디오
+        </div>
+        <div
+          className="mt-1 text-[10px] opacity-80"
+          style={{ fontFamily: `'${combo.fonts.body}', sans-serif` }}
+        >
+          흙으로 빚는 조용한 시간
+        </div>
+        <div
+          className="mt-2 inline-block rounded px-2 py-[3px] text-[9px]"
+          style={{ backgroundColor: `hsl(${p.primary})`, color: `hsl(${p.background})` }}
+        >
+          클래스 예약
+        </div>
+      </div>
+
+      {/* gallery preview */}
+      <div className="px-3 py-3" style={sec("gallery_preview")}>
+        <div className="mb-2 text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
+          작품
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="aspect-square rounded-sm"
+              style={{ backgroundColor: `hsl(${p.accent})`, border: `1px solid hsl(${p.secondary} / 0.2)` }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* studio preview */}
+      <div className="px-3 py-3" style={sec("studio_preview")}>
+        <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
+          스튜디오 소개
+        </div>
+        <div className="mt-1 space-y-1">
+          <div className="h-1.5 w-full rounded" style={{ backgroundColor: `hsl(${p.mutedColor ?? p.secondary} / 0.3)` }} />
+          <div className="h-1.5 w-2/3 rounded" style={{ backgroundColor: `hsl(${p.mutedColor ?? p.secondary} / 0.2)` }} />
+        </div>
+      </div>
+
+      {/* recent posts */}
+      <div className="px-3 py-3" style={sec("recent_posts")}>
+        <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
+          최근 소식
+        </div>
+        <div
+          className="mt-1 text-[9px] underline"
+          style={{ color: `hsl(${p.linkColor ?? p.primary})`, fontFamily: `'${combo.fonts.body}', sans-serif` }}
+        >
+          가을 원데이 클래스 안내
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface DesignLibraryProps {
+  theme: ThemeSettings;
+  onApply: (theme: ThemeSettings) => void;
+}
+
+/** Design library: browse and apply full palette + section + font + gradient combos. */
+const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
+  const [previewDark, setPreviewDark] = useState(false);
+  const [appliedId, setAppliedId] = useState<string | null>(null);
+
+  const apply = (combo: DesignCombo) => {
+    setAppliedId(combo.id);
+    onApply({
+      ...theme,
+      colors: { ...combo.light },
+      darkColors: { ...combo.dark },
+      fonts: { ...combo.fonts },
+      sectionColors: {
+        ...(theme.sectionColors ?? {}),
+        ...combo.sectionColors,
+      },
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+        <CardTitle className="flex items-center gap-2">
+          <LibraryBig className="h-5 w-5" />
+          디자인 라이브러리
+        </CardTitle>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="lib-preview-dark" className="text-xs text-muted-foreground">
+            다크 미리보기
+          </Label>
+          <Switch id="lib-preview-dark" checked={previewDark} onCheckedChange={setPreviewDark} />
+        </div>
+      </CardHeader>
+      <CardContent>
+        <p className="mb-4 text-sm text-muted-foreground">
+          색상 팔레트, 섹션 색상, 폰트, 그라데이션을 조합한 디자인입니다. 적용 후 저장 버튼을 눌러 사이트에 반영하세요.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {DESIGN_COMBOS.map((combo) => (
+            <div key={combo.id} className="rounded-lg border bg-card p-3">
+              <ComboPreview combo={combo} dark={previewDark} />
+              <div className="mt-3 flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-sm font-medium">{combo.name}</div>
+                  <div className="text-xs text-muted-foreground">{combo.description}</div>
+                </div>
+                {appliedId === combo.id && (
+                  <Badge variant="secondary" className="gap-1 text-[10px]">
+                    <Check className="h-3 w-3" /> 적용됨
+                  </Badge>
+                )}
+              </div>
+              <div className="mt-2 flex items-center gap-1">
+                {[combo.light.primary, combo.light.secondary, combo.light.accent, combo.light.background].map((c, i) => (
+                  <span
+                    key={i}
+                    className="h-4 w-4 rounded-full border"
+                    style={{ backgroundColor: `hsl(${c})` }}
+                    aria-hidden
+                  />
+                ))}
+                <span className="ml-2 truncate text-[10px] text-muted-foreground">
+                  {combo.fonts.heading} / {combo.fonts.body}
+                </span>
+              </div>
+              <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => apply(combo)}>
+                이 디자인 적용
+              </Button>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default DesignLibrary;
