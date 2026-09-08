@@ -266,6 +266,11 @@ const btnStyle = (combo: DesignCombo, p: ThemeColors): React.CSSProperties => {
 
 const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
   const p = dark ? { ...combo.light, ...combo.dark } : combo.light;
+  const pad: React.CSSProperties = {
+    paddingTop: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
+    paddingBottom: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
+    fontSize: `${(combo.style.fontScale ?? 1)}em`,
+  };
   const sec = (key: string) => {
     const c = combo.sectionColors[key]?.[dark ? "dark" : "light"];
     return {
@@ -319,7 +324,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* studio preview */}
-      <div className="px-3" style={{ ...pad, ...sec("studio_preview")}>
+      <div className="px-3" style={{ ...pad, ...sec("studio_preview") }}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           스튜디오 소개
         </div>
@@ -330,7 +335,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* recent posts */}
-      <div className="px-3" style={{ ...pad, ...sec("recent_posts")}>
+      <div className="px-3" style={{ ...pad, ...sec("recent_posts") }}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           최근 소식
         </div>
