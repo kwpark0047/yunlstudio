@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { LibraryBig, Check } from "lucide-react";
-import { ThemeColors, ThemeSettings, SectionColorMap } from "@/hooks/useTheme";
+import { ThemeColors, ThemeSettings, SectionColorMap, ThemeStyle } from "@/hooks/useTheme";
 
 export interface DesignCombo {
   id: string;
@@ -17,6 +17,8 @@ export interface DesignCombo {
   sectionColors: SectionColorMap;
   /** Gradient stops (HSL triples) used for the hero band in preview and apply. */
   gradient: { light: [string, string]; dark: [string, string] };
+  /** Buttons, radius, font scale and section spacing for this design. */
+  style: Omit<ThemeStyle, "gradient">;
 }
 
 const gradientCss = (stops: [string, string]) =>
@@ -58,6 +60,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "32 30% 97%" }, dark: { background: "24 14% 9%" } },
     },
     gradient: { light: ["30 60% 92%", "18 70% 84%"], dark: ["22 25% 20%", "14 35% 26%"] },
+    style: { radius: "0.75rem", buttonStyle: "solid", fontScale: 1, spacingScale: 1 },
   },
   {
     id: "sage-linen",
@@ -93,6 +96,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "60 20% 97%" }, dark: { background: "155 14% 8%" } },
     },
     gradient: { light: ["140 30% 90%", "170 25% 84%"], dark: ["152 20% 18%", "170 22% 24%"] },
+    style: { radius: "1rem", buttonStyle: "soft", fontScale: 1.05, spacingScale: 1.15 },
   },
   {
     id: "ink-paper",
@@ -128,6 +132,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "0 0% 99%" }, dark: { background: "0 0% 6%" } },
     },
     gradient: { light: ["0 0% 96%", "0 0% 88%"], dark: ["0 0% 14%", "0 0% 22%"] },
+    style: { radius: "0rem", buttonStyle: "outline", fontScale: 0.95, spacingScale: 1.25 },
   },
   {
     id: "dusty-rose",
@@ -163,6 +168,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "350 30% 98%" }, dark: { background: "340 14% 9%" } },
     },
     gradient: { light: ["345 50% 92%", "20 55% 88%"], dark: ["342 22% 20%", "18 28% 24%"] },
+    style: { radius: "1.25rem", buttonStyle: "pill", fontScale: 1.05, spacingScale: 1 },
   },
   {
     id: "midnight-blue",
@@ -198,6 +204,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "210 30% 98%" }, dark: { background: "218 26% 8%" } },
     },
     gradient: { light: ["212 50% 92%", "190 45% 88%"], dark: ["218 30% 18%", "196 35% 22%"] },
+    style: { radius: "0.5rem", buttonStyle: "solid", fontScale: 1, spacingScale: 1.1 },
   },
   {
     id: "sand-mono",
@@ -233,6 +240,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "45 35% 97%" }, dark: { background: "40 14% 8%" } },
     },
     gradient: { light: ["42 55% 90%", "24 50% 86%"], dark: ["40 22% 18%", "22 26% 22%"] },
+    style: { radius: "0.25rem", buttonStyle: "outline", fontScale: 0.95, spacingScale: 0.9 },
   },
 ];
 
@@ -347,6 +355,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
         ...(theme.sectionColors ?? {}),
         ...combo.sectionColors,
       },
+      style: { ...combo.style, gradient: combo.gradient },
     });
   };
 
