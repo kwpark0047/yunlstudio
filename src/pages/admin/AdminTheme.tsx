@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import DesignLibrary from "@/components/admin/theme/DesignLibrary";
 import {
   Dialog,
   DialogContent,
@@ -273,6 +274,19 @@ const AdminTheme = () => {
     setSaving(false);
   };
 
+  /** Applies a design library combo and persists it immediately. */
+  const handleApplyDesign = async (next: ThemeSettings) => {
+    setTheme(next);
+    setSaving(true);
+    try {
+      await saveTheme(next);
+      toast({ title: "디자인이 적용되고 저장되었습니다" });
+    } catch {
+      toast({ title: "저장 실패", variant: "destructive" });
+    }
+    setSaving(false);
+  };
+
   const handleSaveLayout = async () => {
     setSaving(true);
     try {
@@ -403,6 +417,9 @@ const AdminTheme = () => {
           사이트 전체의 색상, 폰트, 레이아웃을 관리합니다
         </p>
       </div>
+
+      {/* Design library */}
+      <DesignLibrary theme={theme} onApply={handleApplyDesign} />
 
       {/* AI Theme Generation */}
       <Card>

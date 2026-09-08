@@ -113,7 +113,7 @@ const Board = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="theme-transition flex min-h-screen flex-col">
       <Helmet>
         <title>게시판 — H&O 연 스튜디오</title>
         <meta name="description" content="H&O 연 스튜디오의 공지사항과 새로운 소식을 확인하세요." />
@@ -122,8 +122,8 @@ const Board = () => {
         <meta property="og:title" content="게시판 — H&O 연 스튜디오" />
       </Helmet>
       <Navbar />
-      <main className="flex-1">
-        <section className="py-16 md:py-24">
+      <main className="theme-transition flex-1">
+        <section data-section="board" className="theme-transition py-16 md:py-24">
           <div className="container mx-auto px-4 md:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
