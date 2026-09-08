@@ -250,6 +250,20 @@ interface ComboPreviewProps {
 }
 
 /** Miniature homepage rendering of one design combination. */
+/** Preview styling of the CTA button for one combo's button treatment. */
+const btnStyle = (combo: DesignCombo, p: ThemeColors): React.CSSProperties => {
+  const radius = combo.style.buttonStyle === "pill" ? "9999px" : combo.style.radius ?? "0.5rem";
+  const base: React.CSSProperties = { borderRadius: radius };
+  switch (combo.style.buttonStyle) {
+    case "outline":
+      return { ...base, border: `1px solid hsl(${p.primary})`, color: `hsl(${p.primary})` };
+    case "soft":
+      return { ...base, backgroundColor: `hsl(${p.primary} / 0.16)`, color: `hsl(${p.primary})` };
+    default:
+      return { ...base, backgroundColor: `hsl(${p.primary})`, color: `hsl(${p.background})` };
+  }
+};
+
 const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
   const p = dark ? { ...combo.light, ...combo.dark } : combo.light;
   const sec = (key: string) => {
@@ -283,16 +297,13 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
         >
           흙으로 빚는 조용한 시간
         </div>
-        <div
-          className="mt-2 inline-block rounded px-2 py-[3px] text-[9px]"
-          style={{ backgroundColor: `hsl(${p.primary})`, color: `hsl(${p.background})` }}
-        >
+        <div className="mt-2 inline-block px-2 py-[3px] text-[9px]" style={btnStyle(combo, p)}>
           클래스 예약
         </div>
       </div>
 
       {/* gallery preview */}
-      <div className="px-3 py-3" style={sec("gallery_preview")}>
+      <div className="px-3" style={{ ...pad, ...sec("gallery_preview") }}>
         <div className="mb-2 text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           작품
         </div>
@@ -308,7 +319,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* studio preview */}
-      <div className="px-3 py-3" style={sec("studio_preview")}>
+      <div className="px-3" style={{ ...pad, ...sec("studio_preview")}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           스튜디오 소개
         </div>
@@ -319,7 +330,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* recent posts */}
-      <div className="px-3 py-3" style={sec("recent_posts")}>
+      <div className="px-3" style={{ ...pad, ...sec("recent_posts")}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           최근 소식
         </div>
