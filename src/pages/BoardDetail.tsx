@@ -159,7 +159,7 @@ const BoardDetail = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="theme-transition flex min-h-screen flex-col">
       {post && (
         <Helmet>
           <title>{`${post.title} — H&O 연 스튜디오 게시판`}</title>
@@ -178,8 +178,8 @@ const BoardDetail = () => {
         </Helmet>
       )}
       <Navbar />
-      <main className="flex-1">
-        <section className="py-16 md:py-24">
+      <main className="theme-transition flex-1">
+        <section data-section="board_detail" className="theme-transition py-16 md:py-24">
           <div className="container mx-auto max-w-3xl px-4 md:px-8">
             <Link
               to="/board"
@@ -295,7 +295,7 @@ const BoardDetail = () => {
                     {comments?.map((c) => (
                       <div
                         key={c.id}
-                        className="rounded-lg bg-card/50 p-4"
+                        className="theme-transition rounded-lg bg-card/50 p-4"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-sm">
