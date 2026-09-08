@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { LibraryBig, Check } from "lucide-react";
-import { ThemeColors, ThemeSettings, SectionColorMap } from "@/hooks/useTheme";
+import { ThemeColors, ThemeSettings, SectionColorMap, ThemeStyle } from "@/hooks/useTheme";
 
 export interface DesignCombo {
   id: string;
@@ -17,7 +17,16 @@ export interface DesignCombo {
   sectionColors: SectionColorMap;
   /** Gradient stops (HSL triples) used for the hero band in preview and apply. */
   gradient: { light: [string, string]; dark: [string, string] };
+  /** Buttons, radius, font scale and section spacing for this design. */
+  style: Omit<ThemeStyle, "gradient">;
 }
+
+const BUTTON_LABEL: Record<string, string> = {
+  solid: "채움",
+  outline: "테두리",
+  soft: "연한 채움",
+  pill: "둥근",
+};
 
 const gradientCss = (stops: [string, string]) =>
   `linear-gradient(135deg, hsl(${stops[0]}), hsl(${stops[1]}))`;
@@ -58,6 +67,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "32 30% 97%" }, dark: { background: "24 14% 9%" } },
     },
     gradient: { light: ["30 60% 92%", "18 70% 84%"], dark: ["22 25% 20%", "14 35% 26%"] },
+    style: { radius: "0.75rem", buttonStyle: "solid", fontScale: 1, spacingScale: 1 },
   },
   {
     id: "sage-linen",
@@ -93,6 +103,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "60 20% 97%" }, dark: { background: "155 14% 8%" } },
     },
     gradient: { light: ["140 30% 90%", "170 25% 84%"], dark: ["152 20% 18%", "170 22% 24%"] },
+    style: { radius: "1rem", buttonStyle: "soft", fontScale: 1.05, spacingScale: 1.15 },
   },
   {
     id: "ink-paper",
@@ -128,6 +139,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "0 0% 99%" }, dark: { background: "0 0% 6%" } },
     },
     gradient: { light: ["0 0% 96%", "0 0% 88%"], dark: ["0 0% 14%", "0 0% 22%"] },
+    style: { radius: "0rem", buttonStyle: "outline", fontScale: 0.95, spacingScale: 1.25 },
   },
   {
     id: "dusty-rose",
@@ -163,6 +175,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "350 30% 98%" }, dark: { background: "340 14% 9%" } },
     },
     gradient: { light: ["345 50% 92%", "20 55% 88%"], dark: ["342 22% 20%", "18 28% 24%"] },
+    style: { radius: "1.25rem", buttonStyle: "pill", fontScale: 1.05, spacingScale: 1 },
   },
   {
     id: "midnight-blue",
@@ -198,6 +211,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "210 30% 98%" }, dark: { background: "218 26% 8%" } },
     },
     gradient: { light: ["212 50% 92%", "190 45% 88%"], dark: ["218 30% 18%", "196 35% 22%"] },
+    style: { radius: "0.5rem", buttonStyle: "solid", fontScale: 1, spacingScale: 1.1 },
   },
   {
     id: "sand-mono",
@@ -233,6 +247,7 @@ export const DESIGN_COMBOS: DesignCombo[] = [
       recent_posts: { light: { background: "45 35% 97%" }, dark: { background: "40 14% 8%" } },
     },
     gradient: { light: ["42 55% 90%", "24 50% 86%"], dark: ["40 22% 18%", "22 26% 22%"] },
+    style: { radius: "0.25rem", buttonStyle: "outline", fontScale: 0.95, spacingScale: 0.9 },
   },
 ];
 
@@ -242,8 +257,27 @@ interface ComboPreviewProps {
 }
 
 /** Miniature homepage rendering of one design combination. */
+/** Preview styling of the CTA button for one combo's button treatment. */
+const btnStyle = (combo: DesignCombo, p: ThemeColors): React.CSSProperties => {
+  const radius = combo.style.buttonStyle === "pill" ? "9999px" : combo.style.radius ?? "0.5rem";
+  const base: React.CSSProperties = { borderRadius: radius };
+  switch (combo.style.buttonStyle) {
+    case "outline":
+      return { ...base, border: `1px solid hsl(${p.primary})`, color: `hsl(${p.primary})` };
+    case "soft":
+      return { ...base, backgroundColor: `hsl(${p.primary} / 0.16)`, color: `hsl(${p.primary})` };
+    default:
+      return { ...base, backgroundColor: `hsl(${p.primary})`, color: `hsl(${p.background})` };
+  }
+};
+
 const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
   const p = dark ? { ...combo.light, ...combo.dark } : combo.light;
+  const pad: React.CSSProperties = {
+    paddingTop: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
+    paddingBottom: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
+    fontSize: `${(combo.style.fontScale ?? 1)}em`,
+  };
   const sec = (key: string) => {
     const c = combo.sectionColors[key]?.[dark ? "dark" : "light"];
     return {
@@ -275,16 +309,13 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
         >
           흙으로 빚는 조용한 시간
         </div>
-        <div
-          className="mt-2 inline-block rounded px-2 py-[3px] text-[9px]"
-          style={{ backgroundColor: `hsl(${p.primary})`, color: `hsl(${p.background})` }}
-        >
+        <div className="mt-2 inline-block px-2 py-[3px] text-[9px]" style={btnStyle(combo, p)}>
           클래스 예약
         </div>
       </div>
 
       {/* gallery preview */}
-      <div className="px-3 py-3" style={sec("gallery_preview")}>
+      <div className="px-3" style={{ ...pad, ...sec("gallery_preview") }}>
         <div className="mb-2 text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           작품
         </div>
@@ -300,7 +331,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* studio preview */}
-      <div className="px-3 py-3" style={sec("studio_preview")}>
+      <div className="px-3" style={{ ...pad, ...sec("studio_preview") }}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           스튜디오 소개
         </div>
@@ -311,7 +342,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       </div>
 
       {/* recent posts */}
-      <div className="px-3 py-3" style={sec("recent_posts")}>
+      <div className="px-3" style={{ ...pad, ...sec("recent_posts") }}>
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           최근 소식
         </div>
@@ -347,6 +378,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
         ...(theme.sectionColors ?? {}),
         ...combo.sectionColors,
       },
+      style: { ...combo.style, gradient: combo.gradient },
     });
   };
 
@@ -395,6 +427,9 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                 <span className="ml-2 truncate text-[10px] text-muted-foreground">
                   {combo.fonts.heading} / {combo.fonts.body}
                 </span>
+              </div>
+              <div className="mt-1 text-[10px] text-muted-foreground">
+                버튼 {BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · 모서리 {combo.style.radius ?? "0.5rem"} · 글자 {Math.round((combo.style.fontScale ?? 1) * 100)}% · 여백 {Math.round((combo.style.spacingScale ?? 1) * 100)}%
               </div>
               <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => apply(combo)}>
                 이 디자인 적용
