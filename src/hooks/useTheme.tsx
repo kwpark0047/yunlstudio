@@ -163,8 +163,70 @@ function applyThemeToDOM(theme: ThemeSettings) {
       h1, h2, h3, h4, h5, h6 { font-family: '${theme.fonts.heading}', serif !important; }
       body { font-family: '${theme.fonts.body}', sans-serif !important; }
       ${buildSectionColorCss(theme.sectionColors)}
+      ${buildStyleCss(theme.style)}
     `;
   }
+}
+
+/**
+ * Builds CSS for the shared design tokens: corner radius, button treatment,
+ * base font scale, section spacing and the hero gradient.
+ */
+export function buildStyleCss(style?: ThemeStyle): string {
+  if (!style) return "";
+  const rules: string[] = [];
+
+  if (style.radius) rules.push(`:root { --radius: ${style.radius}; }`);
+
+  if (style.fontScale && style.fontScale !== 1) {
+    const s = Math.min(1.2, Math.max(0.85, style.fontScale));
+    rules.push(`:root { --font-scale: ${s}; font-size: calc(16px * ${s}); }`);
+  }
+
+  if (style.spacingScale && style.spacingScale !== 1) {
+    const s = Math.min(1.5, Math.max(0.7, style.spacingScale));
+    rules.push(
+      `:root { --space-scale: ${s}; }`,
+      `[data-section] section { padding-top: calc(4rem * ${s}); padding-bottom: calc(4rem * ${s}); }`,
+    );
+  }
+
+  const grad = style.gradient;
+  if (grad?.light) {
+    rules.push(
+      `:root:not(.dark) [data-section="hero"] { background-image: linear-gradient(135deg, hsl(${grad.light[0]}), hsl(${grad.light[1]})); }`,
+    );
+  }
+  if (grad?.dark) {
+    rules.push(
+      `.dark [data-section="hero"] { background-image: linear-gradient(135deg, hsl(${grad.dark[0]}), hsl(${grad.dark[1]})); }`,
+    );
+  }
+
+  // Button treatment. Primary-filled buttons are matched by their utility class.
+  const btnSel = `button, [role="button"], a[class*="bg-primary"]`;
+  const primarySel = `button[class*="bg-primary"], a[class*="bg-primary"]`;
+  switch (style.buttonStyle) {
+    case "pill":
+      rules.push(`${btnSel} { border-radius: 9999px !important; }`);
+      break;
+    case "outline":
+      rules.push(
+        `${primarySel} { background-color: transparent !important; color: hsl(var(--primary)) !important; border: 1px solid hsl(var(--primary)) !important; }`,
+        `${primarySel}:hover { background-color: hsl(var(--primary) / 0.1) !important; }`,
+      );
+      break;
+    case "soft":
+      rules.push(
+        `${primarySel} { background-color: hsl(var(--primary) / 0.14) !important; color: hsl(var(--primary)) !important; border: none !important; }`,
+        `${primarySel}:hover { background-color: hsl(var(--primary) / 0.22) !important; }`,
+      );
+      break;
+    default:
+      break;
+  }
+
+  return rules.join("\n");
 }
 
 /** Builds the CSS variables + text color rules for one palette scope. */
