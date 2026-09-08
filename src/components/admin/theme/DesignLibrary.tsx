@@ -21,6 +21,13 @@ export interface DesignCombo {
   style: Omit<ThemeStyle, "gradient">;
 }
 
+const BUTTON_LABEL: Record<string, string> = {
+  solid: "채움",
+  outline: "테두리",
+  soft: "연한 채움",
+  pill: "둥근",
+};
+
 const gradientCss = (stops: [string, string]) =>
   `linear-gradient(135deg, hsl(${stops[0]}), hsl(${stops[1]}))`;
 
@@ -420,6 +427,9 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                 <span className="ml-2 truncate text-[10px] text-muted-foreground">
                   {combo.fonts.heading} / {combo.fonts.body}
                 </span>
+              </div>
+              <div className="mt-1 text-[10px] text-muted-foreground">
+                버튼 {BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · 모서리 {combo.style.radius ?? "0.5rem"} · 글자 {Math.round((combo.style.fontScale ?? 1) * 100)}% · 여백 {Math.round((combo.style.spacingScale ?? 1) * 100)}%
               </div>
               <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => apply(combo)}>
                 이 디자인 적용
