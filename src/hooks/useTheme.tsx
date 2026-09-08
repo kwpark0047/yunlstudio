@@ -30,6 +30,22 @@ export interface SectionColor {
 /** Per-section overrides, split by light and dark theme. */
 export type SectionColorMap = Record<string, { light?: SectionColor; dark?: SectionColor }>;
 
+/** Button shape/fill treatment applied site-wide. */
+export type ButtonStyle = "solid" | "outline" | "soft" | "pill";
+
+/** Shared shape, sizing and gradient tokens for a whole design. */
+export interface ThemeStyle {
+  /** Corner radius, e.g. "0.75rem". */
+  radius?: string;
+  buttonStyle?: ButtonStyle;
+  /** Base font size multiplier (0.85–1.2). */
+  fontScale?: number;
+  /** Section vertical spacing multiplier (0.7–1.5). */
+  spacingScale?: number;
+  /** Shared gradient stops (HSL triples) used for the hero band. */
+  gradient?: { light?: [string, string]; dark?: [string, string] };
+}
+
 export interface ThemeSettings {
   mode: ThemeMode;
   /** Palette used while light mode is active. */
@@ -41,6 +57,8 @@ export interface ThemeSettings {
   transitionDuration?: number;
   /** Section-level background/text colors keyed by homepage section id. */
   sectionColors?: SectionColorMap;
+  /** Buttons, radius, spacing, font scale and gradient tokens. */
+  style?: ThemeStyle;
 }
 
 
