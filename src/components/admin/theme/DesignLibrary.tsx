@@ -398,10 +398,88 @@ interface DesignLibraryProps {
   onApply: (theme: ThemeSettings) => void;
 }
 
-/** Design library: browse and apply full palette + section + font + gradient combos. */
+/** A combo saved in the database (editable), with its row id. */
+type SavedCombo = DesignCombo & { rowId: string };
+
+/** Payload stored in theme_presets.colors for a full design combination. */
+interface ComboPayload {
+  kind: "design-combo";
+  light: ThemeColors;
+  dark: Partial<ThemeColors>;
+  sectionColors: SectionColorMap;
+  gradient: { light: [string, string]; dark: [string, string] };
+  style: Omit<ThemeStyle, "gradient">;
+}
+
+const isComboPayload = (v: unknown): v is ComboPayload =>
+  !!v && typeof v === "object" && (v as ComboPayload).kind === "design-combo";
+
+const COLOR_FIELDS: { key: keyof ThemeColors; label: string }[] = [
+  { key: "primary", label: "주요 색" },
+  { key: "secondary", label: "보조 색" },
+  { key: "accent", label: "강조 색" },
+  { key: "background", label: "배경" },
+  { key: "foreground", label: "전경" },
+  { key: "headingColor", label: "제목 글자" },
+  { key: "bodyColor", label: "본문 글자" },
+  { key: "mutedColor", label: "흐린 글자" },
+  { key: "linkColor", label: "링크" },
+];
+
+const SECTION_LABEL: Record<string, string> = {
+  hero: "히어로",
+  gallery_preview: "작품 미리보기",
+  studio_preview: "스튜디오 소개",
+  recent_posts: "최근 소식",
+};
+
+/** Deep copy so editing a draft never mutates the built-in combos. */
+const cloneCombo = (c: DesignCombo): DesignCombo => JSON.parse(JSON.stringify(c));
+
+/** Design library: browse, edit, save and apply full design combinations. */
 const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
   const [previewDark, setPreviewDark] = useState(false);
   const [appliedId, setAppliedId] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedCombo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [draft, setDraft] = useState<DesignCombo | null>(null);
+  const [draftRowId, setDraftRowId] = useState<string | null>(null);
+  const [draftDark, setDraftDark] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<SavedCombo | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("theme_presets")
+      .select("id,name,description,colors,fonts,created_at")
+      .order("created_at", { ascending: false });
+    if (!error && data) {
+      const combos: SavedCombo[] = [];
+      for (const row of data) {
+        const payload = row.colors as unknown;
+        if (!isComboPayload(payload)) continue;
+        combos.push({
+          rowId: row.id,
+          id: row.id,
+          name: row.name,
+          description: row.description ?? "",
+          fonts: row.fonts as unknown as DesignCombo["fonts"],
+          light: payload.light,
+          dark: payload.dark,
+          sectionColors: payload.sectionColors,
+          gradient: payload.gradient,
+          style: payload.style,
+        });
+      }
+      setSaved(combos);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const apply = (combo: DesignCombo) => {
     setAppliedId(combo.id);
@@ -417,6 +495,170 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       style: { ...combo.style, gradient: combo.gradient },
     });
   };
+
+  const openEditor = (combo: DesignCombo, rowId: string | null, copy = false) => {
+    const c = cloneCombo(combo);
+    if (copy) c.name = `${combo.name} 복사본`;
+    setDraft(c);
+    setDraftRowId(rowId);
+    setDraftDark(false);
+  };
+
+  const patchDraft = (patch: Partial<DesignCombo>) =>
+    setDraft((d) => (d ? { ...d, ...patch } : d));
+
+  const patchColor = (mode: "light" | "dark", key: keyof ThemeColors, value: string) =>
+    setDraft((d) =>
+      d
+        ? mode === "light"
+          ? { ...d, light: { ...d.light, [key]: value } }
+          : { ...d, dark: { ...d.dark, [key]: value || undefined } }
+        : d,
+    );
+
+  const patchSection = (
+    section: string,
+    mode: "light" | "dark",
+    field: "background" | "foreground",
+    value: string,
+  ) =>
+    setDraft((d) => {
+      if (!d) return d;
+      const entry = d.sectionColors[section] ?? {};
+      return {
+        ...d,
+        sectionColors: {
+          ...d.sectionColors,
+          [section]: { ...entry, [mode]: { ...(entry[mode] ?? {}), [field]: value || undefined } },
+        },
+      };
+    });
+
+  const patchGradient = (mode: "light" | "dark", index: 0 | 1, value: string) =>
+    setDraft((d) => {
+      if (!d) return d;
+      const stops = [...d.gradient[mode]] as [string, string];
+      stops[index] = value;
+      return { ...d, gradient: { ...d.gradient, [mode]: stops } };
+    });
+
+  const saveDraft = async (applyAfter: boolean) => {
+    if (!draft) return;
+    const name = draft.name.trim();
+    if (!name) {
+      toast({ title: "이름을 입력하세요", variant: "destructive" });
+      return;
+    }
+    setBusy(true);
+    try {
+      const payload: ComboPayload = {
+        kind: "design-combo",
+        light: draft.light,
+        dark: draft.dark,
+        sectionColors: draft.sectionColors,
+        gradient: draft.gradient,
+        style: draft.style,
+      };
+      const row = {
+        name,
+        description: draft.description.trim() || null,
+        colors: payload as unknown as never,
+        fonts: draft.fonts as unknown as never,
+      };
+      if (draftRowId) {
+        const { error } = await supabase.from("theme_presets").update(row).eq("id", draftRowId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("theme_presets").insert([row]);
+        if (error) throw error;
+      }
+      toast({ title: "디자인 조합이 저장되었습니다", description: name });
+      await load();
+      if (applyAfter) apply({ ...draft, name });
+      setDraft(null);
+      setDraftRowId(null);
+    } catch (e) {
+      console.error(e);
+      toast({ title: "저장 실패", description: "다시 시도해 주세요", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeCombo = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("theme_presets").delete().eq("id", deleteTarget.rowId);
+    if (error) {
+      toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "삭제되었습니다" });
+      load();
+    }
+    setDeleteTarget(null);
+  };
+
+  const renderCard = (combo: DesignCombo, rowId: string | null) => (
+    <div key={combo.id} className="rounded-lg border bg-card p-3">
+      <ComboPreview combo={combo} dark={previewDark} />
+      <div className="mt-3 flex items-start justify-between gap-2">
+        <div>
+          <div className="text-sm font-medium">{combo.name}</div>
+          <div className="text-xs text-muted-foreground">{combo.description}</div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {rowId && (
+            <Badge variant="outline" className="text-[10px]">
+              저장됨
+            </Badge>
+          )}
+          {appliedId === combo.id && (
+            <Badge variant="secondary" className="gap-1 text-[10px]">
+              <Check className="h-3 w-3" /> 적용됨
+            </Badge>
+          )}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center gap-1">
+        {[combo.light.primary, combo.light.secondary, combo.light.accent, combo.light.background].map((c, i) => (
+          <span
+            key={i}
+            className="h-4 w-4 rounded-full border"
+            style={{ backgroundColor: `hsl(${c})` }}
+            aria-hidden
+          />
+        ))}
+        <span className="ml-2 truncate text-[10px] text-muted-foreground">
+          {combo.fonts.heading} / {combo.fonts.body}
+        </span>
+      </div>
+      <div className="mt-1 text-[10px] text-muted-foreground">
+        버튼 {BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · 모서리 {combo.style.radius ?? "0.5rem"} · 글자 {Math.round((combo.style.fontScale ?? 1) * 100)}% · 여백 {Math.round((combo.style.spacingScale ?? 1) * 100)}%
+      </div>
+      <div className="mt-3 flex gap-2">
+        <Button size="sm" variant="secondary" className="flex-1" onClick={() => apply(combo)}>
+          적용
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => openEditor(combo, rowId, !rowId)}
+          aria-label={`${combo.name} 수정`}
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        {rowId && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDeleteTarget(combo as SavedCombo)}
+            aria-label={`${combo.name} 삭제`}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <Card>
@@ -434,46 +676,234 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       </CardHeader>
       <CardContent>
         <p className="mb-4 text-sm text-muted-foreground">
-          색상 팔레트, 섹션 색상, 폰트, 그라데이션을 조합한 디자인입니다. 적용 후 저장 버튼을 눌러 사이트에 반영하세요.
+          색상 팔레트, 섹션 색상, 폰트, 그라데이션을 조합한 디자인입니다. 수정한 조합은 데이터베이스에 저장되어 다른 브라우저에서도 그대로 열립니다.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {DESIGN_COMBOS.map((combo) => (
-            <div key={combo.id} className="rounded-lg border bg-card p-3">
-              <ComboPreview combo={combo} dark={previewDark} />
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-sm font-medium">{combo.name}</div>
-                  <div className="text-xs text-muted-foreground">{combo.description}</div>
-                </div>
-                {appliedId === combo.id && (
-                  <Badge variant="secondary" className="gap-1 text-[10px]">
-                    <Check className="h-3 w-3" /> 적용됨
-                  </Badge>
-                )}
-              </div>
-              <div className="mt-2 flex items-center gap-1">
-                {[combo.light.primary, combo.light.secondary, combo.light.accent, combo.light.background].map((c, i) => (
-                  <span
-                    key={i}
-                    className="h-4 w-4 rounded-full border"
-                    style={{ backgroundColor: `hsl(${c})` }}
-                    aria-hidden
-                  />
-                ))}
-                <span className="ml-2 truncate text-[10px] text-muted-foreground">
-                  {combo.fonts.heading} / {combo.fonts.body}
-                </span>
-              </div>
-              <div className="mt-1 text-[10px] text-muted-foreground">
-                버튼 {BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · 모서리 {combo.style.radius ?? "0.5rem"} · 글자 {Math.round((combo.style.fontScale ?? 1) * 100)}% · 여백 {Math.round((combo.style.spacingScale ?? 1) * 100)}%
-              </div>
-              <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => apply(combo)}>
-                이 디자인 적용
-              </Button>
+
+        {saved.length > 0 && (
+          <>
+            <h3 className="mb-2 text-sm font-medium">내 조합</h3>
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {saved.map((c) => renderCard(c, c.rowId))}
             </div>
-          ))}
+          </>
+        )}
+        {loading && <p className="mb-4 text-xs text-muted-foreground">저장된 조합 불러오는 중…</p>}
+
+        <h3 className="mb-2 text-sm font-medium">기본 조합</h3>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {DESIGN_COMBOS.map((combo) => renderCard(combo, null))}
         </div>
       </CardContent>
+
+      {/* Editor */}
+      <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>디자인 조합 수정</DialogTitle>
+          </DialogHeader>
+          {draft && (
+            <div className="grid gap-6 md:grid-cols-[1fr_260px]">
+              <div className="space-y-5">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="combo-name">이름</Label>
+                    <Input
+                      id="combo-name"
+                      value={draft.name}
+                      onChange={(e) => patchDraft({ name: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="combo-desc">설명</Label>
+                    <Input
+                      id="combo-desc"
+                      value={draft.description}
+                      onChange={(e) => patchDraft({ description: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="combo-fh">제목 글꼴</Label>
+                    <Input
+                      id="combo-fh"
+                      value={draft.fonts.heading}
+                      onChange={(e) => patchDraft({ fonts: { ...draft.fonts, heading: e.target.value } })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="combo-fb">본문 글꼴</Label>
+                    <Input
+                      id="combo-fb"
+                      value={draft.fonts.body}
+                      onChange={(e) => patchDraft({ fonts: { ...draft.fonts, body: e.target.value } })}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="combo-dark" className="text-xs text-muted-foreground">
+                    다크 값 편집
+                  </Label>
+                  <Switch id="combo-dark" checked={draftDark} onCheckedChange={setDraftDark} />
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {COLOR_FIELDS.map(({ key, label }) => {
+                    const value = (draftDark ? draft.dark[key] : draft.light[key]) ?? "";
+                    return (
+                      <div key={key} className="space-y-1">
+                        <Label htmlFor={`c-${key}`} className="text-xs">
+                          {label}
+                        </Label>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-6 w-6 shrink-0 rounded border"
+                            style={{ backgroundColor: value ? `hsl(${value})` : "transparent" }}
+                            aria-hidden
+                          />
+                          <Input
+                            id={`c-${key}`}
+                            value={value}
+                            placeholder="예: 20 90% 48%"
+                            onChange={(e) => patchColor(draftDark ? "dark" : "light", key, e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs">히어로 그라데이션 ({draftDark ? "다크" : "라이트"})</Label>
+                  <div className="flex gap-2">
+                    {[0, 1].map((i) => (
+                      <Input
+                        key={i}
+                        value={draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1]}
+                        onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, e.target.value)}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs">섹션 배경 ({draftDark ? "다크" : "라이트"})</Label>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Object.keys(SECTION_LABEL).map((key) => (
+                      <div key={key} className="space-y-1">
+                        <span className="text-[11px] text-muted-foreground">{SECTION_LABEL[key]}</span>
+                        <Input
+                          value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? ""}
+                          placeholder="비우면 기본 배경"
+                          onChange={(e) =>
+                            patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="s-radius" className="text-xs">
+                      모서리 (예: 1rem)
+                    </Label>
+                    <Input
+                      id="s-radius"
+                      value={draft.style.radius ?? ""}
+                      onChange={(e) => patchDraft({ style: { ...draft.style, radius: e.target.value } })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="s-btn" className="text-xs">
+                      버튼 스타일
+                    </Label>
+                    <select
+                      id="s-btn"
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value={draft.style.buttonStyle ?? "solid"}
+                      onChange={(e) =>
+                        patchDraft({
+                          style: { ...draft.style, buttonStyle: e.target.value as ButtonStyle },
+                        })
+                      }
+                    >
+                      {Object.entries(BUTTON_LABEL).map(([v, l]) => (
+                        <option key={v} value={v}>
+                          {l}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="s-font" className="text-xs">
+                      글자 크기 {Math.round((draft.style.fontScale ?? 1) * 100)}%
+                    </Label>
+                    <Input
+                      id="s-font"
+                      type="number"
+                      step="0.05"
+                      min="0.85"
+                      max="1.2"
+                      value={draft.style.fontScale ?? 1}
+                      onChange={(e) =>
+                        patchDraft({ style: { ...draft.style, fontScale: Number(e.target.value) } })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="s-space" className="text-xs">
+                      여백 {Math.round((draft.style.spacingScale ?? 1) * 100)}%
+                    </Label>
+                    <Input
+                      id="s-space"
+                      type="number"
+                      step="0.05"
+                      min="0.7"
+                      max="1.5"
+                      value={draft.style.spacingScale ?? 1}
+                      onChange={(e) =>
+                        patchDraft({ style: { ...draft.style, spacingScale: Number(e.target.value) } })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs text-muted-foreground">미리보기</span>
+                <ComboPreview combo={draft} dark={draftDark} />
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDraft(null)} disabled={busy}>
+              취소
+            </Button>
+            <Button variant="secondary" onClick={() => saveDraft(false)} disabled={busy}>
+              저장
+            </Button>
+            <Button onClick={() => saveDraft(true)} disabled={busy}>
+              저장하고 적용
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>이 조합을 삭제할까요?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleteTarget?.name}" 조합이 영구히 삭제됩니다. 현재 사이트 테마는 그대로 유지됩니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction onClick={removeCombo}>삭제</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
