@@ -249,6 +249,42 @@ export const DESIGN_COMBOS: DesignCombo[] = [
     gradient: { light: ["42 55% 90%", "24 50% 86%"], dark: ["40 22% 18%", "22 26% 22%"] },
     style: { radius: "0.25rem", buttonStyle: "outline", fontScale: 0.95, spacingScale: 0.9 },
   },
+  {
+    id: "plum-clay",
+    name: "플럼 클레이",
+    description: "따뜻한 자두빛 파스텔과 부드러운 곡선",
+    fonts: { heading: "Noto Serif KR", body: "Noto Sans KR" },
+    light: {
+      primary: "310 38% 46%",
+      secondary: "315 10% 40%",
+      accent: "312 45% 93%",
+      background: "320 28% 98%",
+      foreground: "315 22% 14%",
+      headingColor: "312 32% 20%",
+      bodyColor: "315 10% 28%",
+      mutedColor: "315 8% 48%",
+      linkColor: "310 45% 44%",
+    },
+    dark: {
+      primary: "310 55% 70%",
+      secondary: "315 8% 68%",
+      accent: "312 20% 22%",
+      background: "315 16% 9%",
+      foreground: "315 18% 93%",
+      headingColor: "315 22% 95%",
+      bodyColor: "315 10% 85%",
+      mutedColor: "313 8% 62%",
+      linkColor: "310 58% 74%",
+    },
+    sectionColors: {
+      hero: { light: { background: "312 45% 94%", foreground: "312 32% 20%" }, dark: { background: "315 20% 13%", foreground: "315 20% 93%" } },
+      gallery_preview: { light: { background: "320 28% 98%" }, dark: { background: "315 16% 9%" } },
+      studio_preview: { light: { background: "316 34% 96%" }, dark: { background: "314 16% 12%" } },
+      recent_posts: { light: { background: "320 28% 98%" }, dark: { background: "315 16% 9%" } },
+    },
+    gradient: { light: ["312 48% 93%", "28 55% 89%"], dark: ["315 24% 20%", "20 26% 24%"] },
+    style: { radius: "1.5rem", buttonStyle: "pill", fontScale: 1.05, spacingScale: 1.1 },
+  },
 ];
 
 interface ComboPreviewProps {
