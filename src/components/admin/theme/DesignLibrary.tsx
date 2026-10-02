@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -321,8 +322,29 @@ const btnStyle = (combo: DesignCombo, p: ThemeColors): React.CSSProperties => {
   }
 };
 
+/** Real artworks + posts shown inside previews (shared, cached query). */
+const usePreviewData = () =>
+  useQuery({
+    queryKey: ["design-library-preview-data"],
+    staleTime: 1000 * 60 * 5,
+    queryFn: async () => {
+      const [a, p] = await Promise.all([
+        supabase
+          .from("gallery_artworks")
+          .select("id,title,image_url,is_sold_out")
+          .order("sort_order", { ascending: true })
+          .limit(3),
+        supabase.from("posts").select("id,title").order("created_at", { ascending: false }).limit(2),
+      ]);
+      return { artworks: a.data ?? [], posts: p.data ?? [] };
+    },
+  });
+
 const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
   const p = dark ? { ...combo.light, ...combo.dark } : combo.light;
+  const { data } = usePreviewData();
+  const artworks = data?.artworks ?? [];
+  const posts = data?.posts ?? [];
   const pad: React.CSSProperties = {
     paddingTop: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
     paddingBottom: `${0.75 * (combo.style.spacingScale ?? 1)}rem`,
@@ -370,13 +392,33 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
           작품
         </div>
         <div className="grid grid-cols-3 gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="aspect-square rounded-sm"
-              style={{ backgroundColor: `hsl(${p.accent})`, border: `1px solid hsl(${p.secondary} / 0.2)` }}
-            />
-          ))}
+          {[0, 1, 2].map((i) => {
+            const art = artworks[i];
+            return (
+              <div
+                key={art?.id ?? i}
+                className="relative aspect-square overflow-hidden"
+                style={{
+                  borderRadius: combo.style.radius ?? "0.25rem",
+                  backgroundColor: `hsl(${p.accent})`,
+                  border: `1px solid hsl(${p.secondary} / 0.2)`,
+                }}
+                title={art?.title}
+              >
+                {art?.image_url && (
+                  <img src={art.image_url} alt={art.title} loading="lazy" className="h-full w-full object-cover" />
+                )}
+                {art?.is_sold_out && (
+                  <span
+                    className="absolute bottom-0.5 right-0.5 px-1 text-[7px] font-semibold"
+                    style={{ backgroundColor: `hsl(${p.background} / 0.85)`, color: `hsl(${p.primary})` }}
+                  >
+                    SOLD
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -396,12 +438,15 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
         <div className="text-[10px]" style={{ fontFamily: `'${combo.fonts.heading}', serif` }}>
           최근 소식
         </div>
-        <div
-          className="mt-1 text-[9px] underline"
-          style={{ color: `hsl(${p.linkColor ?? p.primary})`, fontFamily: `'${combo.fonts.body}', sans-serif` }}
-        >
-          가을 원데이 클래스 안내
-        </div>
+        {(posts.length ? posts : [{ id: "x", title: "가을 원데이 클래스 안내" }]).map((post) => (
+          <div
+            key={post.id}
+            className="mt-1 truncate text-[9px] underline"
+            style={{ color: `hsl(${p.linkColor ?? p.primary})`, fontFamily: `'${combo.fonts.body}', sans-serif` }}
+          >
+            {post.title}
+          </div>
+        ))}
       </div>
     </div>
   );
