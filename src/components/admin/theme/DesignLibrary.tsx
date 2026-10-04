@@ -548,10 +548,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       colors: { ...combo.light },
       darkColors: { ...combo.dark },
       fonts: { ...combo.fonts },
-      sectionColors: {
-        ...(theme.sectionColors ?? {}),
-        ...combo.sectionColors,
-      },
+      sectionColors: { ...combo.sectionColors },
       style: { ...combo.style, gradient: combo.gradient },
     });
   };
@@ -566,18 +563,20 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
 
   const createPalette = () => {
     const base = DESIGN_COMBOS[0];
+    const light = { ...base.light, ...theme.colors };
+    const dark = { ...base.dark, ...theme.darkColors };
     openEditor({
       ...cloneCombo(base),
       id: `new-${Date.now()}`,
       name: "",
       description: "",
       fonts: { ...theme.fonts },
-      light: { ...base.light, ...theme.colors },
-      dark: { ...base.dark, ...theme.darkColors },
-      sectionColors: JSON.parse(JSON.stringify(theme.sectionColors ?? base.sectionColors)),
+      light,
+      dark,
+      sectionColors: {},
       gradient: {
-        light: [...(theme.style?.gradient?.light ?? base.gradient.light)] as [string, string],
-        dark: [...(theme.style?.gradient?.dark ?? base.gradient.dark)] as [string, string],
+        light: [light.accent, light.background],
+        dark: [dark.accent ?? base.dark.accent ?? base.gradient.dark[0], dark.background ?? base.gradient.dark[1]],
       },
       style: {
         radius: theme.style?.radius ?? base.style.radius,
@@ -877,11 +876,20 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                   <Label className="text-xs">히어로 그라데이션 ({draftDark ? "다크" : "라이트"})</Label>
                   <div className="flex gap-2">
                     {[0, 1].map((i) => (
-                      <Input
-                        key={i}
-                        value={draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1]}
-                        onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, e.target.value)}
-                      />
+                      <div key={i} className="flex min-w-0 flex-1 items-center gap-1">
+                        <Input
+                          type="color"
+                          className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                          aria-label={`${draftDark ? "다크" : "라이트"} 그라데이션 ${i + 1} 색 선택`}
+                          value={themeHslToHex(draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1])}
+                          onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, hexToThemeHsl(e.target.value))}
+                        />
+                        <Input
+                          aria-label={`${draftDark ? "다크" : "라이트"} 그라데이션 ${i + 1} HSL`}
+                          value={draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1]}
+                          onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, e.target.value)}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -892,13 +900,21 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                     {Object.keys(SECTION_LABEL).map((key) => (
                       <div key={key} className="space-y-1">
                         <span className="text-[11px] text-muted-foreground">{SECTION_LABEL[key]}</span>
-                        <Input
-                          value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? ""}
-                          placeholder="비우면 기본 배경"
-                          onChange={(e) =>
-                            patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)
-                          }
-                        />
+                        <div className="flex items-center gap-1">
+                          <Input
+                            type="color"
+                            className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 배경 색 선택`}
+                            value={themeHslToHex(draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? (draftDark ? draft.dark.background : draft.light.background) ?? "0 0% 50%")}
+                            onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "background", hexToThemeHsl(e.target.value))}
+                          />
+                          <Input
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 배경 HSL`}
+                            value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? ""}
+                            placeholder="비우면 기본 배경"
+                            onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)}
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
