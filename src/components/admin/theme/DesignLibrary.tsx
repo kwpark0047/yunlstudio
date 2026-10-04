@@ -17,10 +17,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { LibraryBig, Check, Pencil, Trash2 } from "lucide-react";
+import { LibraryBig, Check, Pencil, Trash2, Plus, Palette } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { ThemeColors, ThemeSettings, SectionColorMap, ThemeStyle, ButtonStyle } from "@/hooks/useTheme";
+import { hexToThemeHsl, isThemeHsl, themeHslToHex } from "@/lib/palette";
 
 export interface DesignCombo {
   id: string;
@@ -563,6 +564,30 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
     setDraftDark(false);
   };
 
+  const createPalette = () => {
+    const base = DESIGN_COMBOS[0];
+    openEditor({
+      ...cloneCombo(base),
+      id: `new-${Date.now()}`,
+      name: "",
+      description: "",
+      fonts: { ...theme.fonts },
+      light: { ...base.light, ...theme.colors },
+      dark: { ...base.dark, ...theme.darkColors },
+      sectionColors: JSON.parse(JSON.stringify(theme.sectionColors ?? base.sectionColors)),
+      gradient: {
+        light: [...(theme.style?.gradient?.light ?? base.gradient.light)] as [string, string],
+        dark: [...(theme.style?.gradient?.dark ?? base.gradient.dark)] as [string, string],
+      },
+      style: {
+        radius: theme.style?.radius ?? base.style.radius,
+        buttonStyle: theme.style?.buttonStyle ?? base.style.buttonStyle,
+        fontScale: theme.style?.fontScale ?? base.style.fontScale,
+        spacingScale: theme.style?.spacingScale ?? base.style.spacingScale,
+      },
+    }, null);
+  };
+
   const patchDraft = (patch: Partial<DesignCombo>) =>
     setDraft((d) => (d ? { ...d, ...patch } : d));
 
@@ -606,6 +631,18 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
     const name = draft.name.trim();
     if (!name) {
       toast({ title: "이름을 입력하세요", variant: "destructive" });
+      return;
+    }
+    const colorValues = [
+      ...Object.values(draft.light),
+      ...Object.values(draft.dark),
+      ...Object.values(draft.sectionColors).flatMap((section) =>
+        [section.light?.background, section.light?.foreground, section.dark?.background, section.dark?.foreground]),
+      ...draft.gradient.light,
+      ...draft.gradient.dark,
+    ].filter((value): value is string => !!value);
+    if (colorValues.some((value) => !isThemeHsl(value))) {
+      toast({ title: "색상 값을 확인해 주세요", description: "색상을 다시 선택하거나 HSL 형식으로 입력해 주세요.", variant: "destructive" });
       return;
     }
     setBusy(true);
@@ -721,12 +758,15 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-4 space-y-0">
         <CardTitle className="flex items-center gap-2">
           <LibraryBig className="h-5 w-5" />
           디자인 라이브러리
         </CardTitle>
         <div className="flex items-center gap-2">
+          <Button size="sm" onClick={createPalette}>
+            <Plus className="mr-1 h-4 w-4" /> 팔레트 만들기
+          </Button>
           <Label htmlFor="lib-preview-dark" className="text-xs text-muted-foreground">
             다크 미리보기
           </Label>
@@ -758,7 +798,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
         <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>디자인 조합 수정</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><Palette className="h-5 w-5" />{draftRowId ? "디자인 조합 수정" : "팔레트 만들기"}</DialogTitle>
           </DialogHeader>
           {draft && (
             <div className="grid gap-6 md:grid-cols-[1fr_260px]">
@@ -814,10 +854,12 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                           {label}
                         </Label>
                         <div className="flex items-center gap-2">
-                          <span
-                            className="h-6 w-6 shrink-0 rounded border"
-                            style={{ backgroundColor: value ? `hsl(${value})` : "transparent" }}
-                            aria-hidden
+                          <Input
+                            type="color"
+                            className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${label} 색 선택`}
+                            value={themeHslToHex(value || draft.light[key] || "0 0% 50%")}
+                            onChange={(e) => patchColor(draftDark ? "dark" : "light", key, hexToThemeHsl(e.target.value))}
                           />
                           <Input
                             id={`c-${key}`}
