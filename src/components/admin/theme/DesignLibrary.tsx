@@ -17,10 +17,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { LibraryBig, Check, Pencil, Trash2 } from "lucide-react";
+import { LibraryBig, Check, Pencil, Trash2, Plus, Palette } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { ThemeColors, ThemeSettings, SectionColorMap, ThemeStyle, ButtonStyle } from "@/hooks/useTheme";
+import { hexToThemeHsl, isThemeHsl, themeHslToHex } from "@/lib/palette";
 
 export interface DesignCombo {
   id: string;
@@ -547,10 +548,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       colors: { ...combo.light },
       darkColors: { ...combo.dark },
       fonts: { ...combo.fonts },
-      sectionColors: {
-        ...(theme.sectionColors ?? {}),
-        ...combo.sectionColors,
-      },
+      sectionColors: { ...combo.sectionColors },
       style: { ...combo.style, gradient: combo.gradient },
     });
   };
@@ -561,6 +559,32 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
     setDraft(c);
     setDraftRowId(rowId);
     setDraftDark(false);
+  };
+
+  const createPalette = () => {
+    const base = DESIGN_COMBOS[0];
+    const light = { ...base.light, ...theme.colors };
+    const dark = { ...base.dark, ...theme.darkColors };
+    openEditor({
+      ...cloneCombo(base),
+      id: `new-${Date.now()}`,
+      name: "",
+      description: "",
+      fonts: { ...theme.fonts },
+      light,
+      dark,
+      sectionColors: {},
+      gradient: {
+        light: [light.accent, light.background],
+        dark: [dark.accent ?? base.dark.accent ?? base.gradient.dark[0], dark.background ?? base.gradient.dark[1]],
+      },
+      style: {
+        radius: theme.style?.radius ?? base.style.radius,
+        buttonStyle: theme.style?.buttonStyle ?? base.style.buttonStyle,
+        fontScale: theme.style?.fontScale ?? base.style.fontScale,
+        spacingScale: theme.style?.spacingScale ?? base.style.spacingScale,
+      },
+    }, null);
   };
 
   const patchDraft = (patch: Partial<DesignCombo>) =>
@@ -606,6 +630,18 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
     const name = draft.name.trim();
     if (!name) {
       toast({ title: "이름을 입력하세요", variant: "destructive" });
+      return;
+    }
+    const colorValues = [
+      ...Object.values(draft.light),
+      ...Object.values(draft.dark),
+      ...Object.values(draft.sectionColors).flatMap((section) =>
+        [section.light?.background, section.light?.foreground, section.dark?.background, section.dark?.foreground]),
+      ...draft.gradient.light,
+      ...draft.gradient.dark,
+    ].filter((value): value is string => !!value);
+    if (colorValues.some((value) => !isThemeHsl(value))) {
+      toast({ title: "색상 값을 확인해 주세요", description: "색상을 다시 선택하거나 HSL 형식으로 입력해 주세요.", variant: "destructive" });
       return;
     }
     setBusy(true);
@@ -721,12 +757,15 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-4 space-y-0">
         <CardTitle className="flex items-center gap-2">
           <LibraryBig className="h-5 w-5" />
           디자인 라이브러리
         </CardTitle>
         <div className="flex items-center gap-2">
+          <Button size="sm" onClick={createPalette}>
+            <Plus className="mr-1 h-4 w-4" /> 팔레트 만들기
+          </Button>
           <Label htmlFor="lib-preview-dark" className="text-xs text-muted-foreground">
             다크 미리보기
           </Label>
@@ -758,7 +797,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
         <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>디자인 조합 수정</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><Palette className="h-5 w-5" />{draftRowId ? "디자인 조합 수정" : "팔레트 만들기"}</DialogTitle>
           </DialogHeader>
           {draft && (
             <div className="grid gap-6 md:grid-cols-[1fr_260px]">
@@ -814,10 +853,12 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                           {label}
                         </Label>
                         <div className="flex items-center gap-2">
-                          <span
-                            className="h-6 w-6 shrink-0 rounded border"
-                            style={{ backgroundColor: value ? `hsl(${value})` : "transparent" }}
-                            aria-hidden
+                          <Input
+                            type="color"
+                            className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${label} 색 선택`}
+                            value={themeHslToHex(value || draft.light[key] || "0 0% 50%")}
+                            onChange={(e) => patchColor(draftDark ? "dark" : "light", key, hexToThemeHsl(e.target.value))}
                           />
                           <Input
                             id={`c-${key}`}
@@ -835,11 +876,20 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                   <Label className="text-xs">히어로 그라데이션 ({draftDark ? "다크" : "라이트"})</Label>
                   <div className="flex gap-2">
                     {[0, 1].map((i) => (
-                      <Input
-                        key={i}
-                        value={draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1]}
-                        onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, e.target.value)}
-                      />
+                      <div key={i} className="flex min-w-0 flex-1 items-center gap-1">
+                        <Input
+                          type="color"
+                          className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                          aria-label={`${draftDark ? "다크" : "라이트"} 그라데이션 ${i + 1} 색 선택`}
+                          value={themeHslToHex(draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1])}
+                          onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, hexToThemeHsl(e.target.value))}
+                        />
+                        <Input
+                          aria-label={`${draftDark ? "다크" : "라이트"} 그라데이션 ${i + 1} HSL`}
+                          value={draft.gradient[draftDark ? "dark" : "light"][i as 0 | 1]}
+                          onChange={(e) => patchGradient(draftDark ? "dark" : "light", i as 0 | 1, e.target.value)}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -850,13 +900,21 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                     {Object.keys(SECTION_LABEL).map((key) => (
                       <div key={key} className="space-y-1">
                         <span className="text-[11px] text-muted-foreground">{SECTION_LABEL[key]}</span>
-                        <Input
-                          value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? ""}
-                          placeholder="비우면 기본 배경"
-                          onChange={(e) =>
-                            patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)
-                          }
-                        />
+                        <div className="flex items-center gap-1">
+                          <Input
+                            type="color"
+                            className="h-9 w-11 shrink-0 cursor-pointer p-1"
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 배경 색 선택`}
+                            value={themeHslToHex(draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? (draftDark ? draft.dark.background : draft.light.background) ?? "0 0% 50%")}
+                            onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "background", hexToThemeHsl(e.target.value))}
+                          />
+                          <Input
+                            aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 배경 HSL`}
+                            value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.background ?? ""}
+                            placeholder="비우면 기본 배경"
+                            onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)}
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>

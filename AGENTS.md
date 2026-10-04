@@ -1,0 +1,1 @@
+- Keep design-combination palette colors as validated HSL triples and convert picker hex values at the UI boundary, because the site's theme renderer and stored presets share that format.
