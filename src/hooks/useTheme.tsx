@@ -281,6 +281,7 @@ export function buildSectionColorCss(map?: SectionColorMap): string {
       if (c.foreground) decl.push(`--foreground: ${c.foreground}; --heading-color: ${c.foreground}; --body-color: ${c.foreground}; --muted-foreground: ${c.foreground}; color: hsl(${c.foreground}) !important;`);
       rules.push(`${sel} { ${decl.join(" ")} }`);
       if (c.background) {
+        rules.push(`${sel} > section:not([data-section]) { background-color: transparent !important; }`);
         // Decorative gradient overlays would hide the configured section color.
         rules.push(`${sel} [data-theme-overlay] { opacity: 0; }`);
       }

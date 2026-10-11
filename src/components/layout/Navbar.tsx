@@ -84,7 +84,7 @@ const Navbar = () => {
             onValueChange={(v) => setMode(v as ThemeMode)}
             aria-label="테마 모드 선택"
           >
-            <SelectTrigger className="h-9 w-[130px] gap-2 border-none bg-transparent px-2 hover:bg-muted focus:ring-0 focus:ring-offset-0">
+            <SelectTrigger className="h-9 w-[160px] shrink-0 gap-2 border-none bg-transparent px-2 hover:bg-muted focus:ring-0 focus:ring-offset-0">
               <ThemeModeIcon mode={theme.mode} />
               <SelectValue placeholder="테마 선택" />
             </SelectTrigger>
