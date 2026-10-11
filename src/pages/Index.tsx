@@ -28,7 +28,7 @@ const Index = () => {
       </Helmet>
       <AnnouncementBanner />
       <Navbar />
-      <main className="flex-1">
+      <main className="min-w-0 flex-1 overflow-x-clip">
         {layout.sections.map((key) => {
           const Component = SECTION_MAP[key];
           return Component ? (

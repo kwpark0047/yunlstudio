@@ -187,7 +187,7 @@ export function buildStyleCss(style?: ThemeStyle): string {
     const s = Math.min(1.5, Math.max(0.7, style.spacingScale));
     rules.push(
       `:root { --space-scale: ${s}; }`,
-      `[data-section] section { padding-top: calc(4rem * ${s}); padding-bottom: calc(4rem * ${s}); }`,
+      `[data-section] section:not([data-section]) { padding-top: calc(4rem * ${s}); padding-bottom: calc(4rem * ${s}); }`,
     );
   }
 
@@ -202,6 +202,8 @@ export function buildStyleCss(style?: ThemeStyle): string {
       `.dark [data-section="hero"] { background-image: linear-gradient(135deg, hsl(${grad.dark[0]}), hsl(${grad.dark[1]})); }`,
     );
   }
+
+  if (grad?.light || grad?.dark) rules.push(`[data-section="hero"] [data-theme-overlay] { opacity: 0; }`);
 
   // Button treatment. Primary-filled buttons are matched by their utility class.
   const btnSel = `button, [role="button"], a[class*="bg-primary"]`;
@@ -275,17 +277,19 @@ export function buildSectionColorCss(map?: SectionColorMap): string {
       const scope = m === "dark" ? ".dark" : ":root:not(.dark)";
       const sel = `${scope} [data-section="${key}"]`;
       const decl: string[] = [];
-      if (c.background) decl.push(`background-color: hsl(${c.background}) !important;`);
-      if (c.foreground) decl.push(`color: hsl(${c.foreground}) !important;`);
+      if (c.background) decl.push(`--background: ${c.background}; background-color: hsl(${c.background}) !important;`);
+      if (c.foreground) decl.push(`--foreground: ${c.foreground}; --heading-color: ${c.foreground}; --body-color: ${c.foreground}; --muted-foreground: ${c.foreground}; color: hsl(${c.foreground}) !important;`);
       rules.push(`${sel} { ${decl.join(" ")} }`);
       if (c.background) {
+        rules.push(`${sel} > section:not([data-section]) { background-color: transparent !important; }`);
         // Decorative gradient overlays would hide the configured section color.
         rules.push(`${sel} [data-theme-overlay] { opacity: 0; }`);
       }
 
       if (c.foreground) {
         rules.push(
-          `${sel} :is(h1,h2,h3,h4,h5,h6,p,span,li,a) { color: inherit !important; }`,
+          `${sel} :is(h1,h2,h3,h4,h5,h6,p,li) { color: hsl(var(--foreground)) !important; }`,
+          `${sel} a:not([class*="bg-primary"]):not([role="button"]) { color: hsl(var(--foreground)); }`,
           `${sel} :is(.text-muted-foreground,[class*="text-muted-foreground"]) { color: inherit !important; opacity: 0.75; }`,
         );
       }

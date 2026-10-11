@@ -58,10 +58,13 @@ const TEXT_COLOR_FIELDS: { key: keyof ThemeColors; label: string; description: s
 ];
 
 const SECTION_LABELS: Record<string, string> = {
+  header: "헤더",
   hero: "히어로 섹션",
   gallery_preview: "갤러리 프리뷰",
   studio_preview: "스튜디오 프리뷰",
   recent_posts: "최근 게시글",
+  footer: "푸터",
+  board: "게시판 목록",
 };
 
 function hslToHex(hsl: string): string {

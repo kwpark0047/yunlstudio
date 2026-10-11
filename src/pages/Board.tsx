@@ -129,7 +129,8 @@ const Board = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="flex items-end justify-between"
+              data-section="hero"
+              className="flex flex-wrap items-end justify-between gap-4 rounded-md p-4"
             >
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.25em] text-muted-foreground">

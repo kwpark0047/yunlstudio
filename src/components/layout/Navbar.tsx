@@ -55,7 +55,7 @@ const Navbar = () => {
   const modeLabel = modeOptions.find((o) => o.value === theme.mode)?.label ?? "시스템";
 
   return (
-    <header className="theme-transition sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md">
+    <header data-section="header" className="theme-transition sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md">
       <nav className="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
         <Link to="/" className="flex items-center">
           <img src={logoHno} alt="H&O 로고" className="h-8" />
@@ -84,7 +84,7 @@ const Navbar = () => {
             onValueChange={(v) => setMode(v as ThemeMode)}
             aria-label="테마 모드 선택"
           >
-            <SelectTrigger className="h-9 w-[130px] gap-2 border-none bg-transparent px-2 hover:bg-muted focus:ring-0 focus:ring-offset-0">
+            <SelectTrigger className="h-9 w-[160px] shrink-0 gap-2 border-none bg-transparent px-2 hover:bg-muted focus:ring-0 focus:ring-offset-0">
               <ThemeModeIcon mode={theme.mode} />
               <SelectValue placeholder="테마 선택" />
             </SelectTrigger>
