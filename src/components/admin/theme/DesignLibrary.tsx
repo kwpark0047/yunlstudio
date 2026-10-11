@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { LibraryBig, Check, Pencil, Trash2, Plus, Palette } from "lucide-react";
+import { LibraryBig, Check, Pencil, Trash2, Plus, Palette, Columns2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { ThemeColors, ThemeSettings, SectionColorMap, ThemeStyle, ButtonStyle } from "@/hooks/useTheme";
@@ -365,6 +365,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
       style={{ borderColor: `hsl(${p.mutedColor ?? p.secondary} / 0.35)`, backgroundColor: `hsl(${p.background})` }}
       aria-label={`${combo.name} 미리보기`}
     >
+      <div className="px-3 py-2 text-xs" style={sec("header")}>H&O · 갤러리 · 게시판</div>
       {/* hero band with gradient */}
       <div
         className="relative px-3 py-4"
@@ -449,6 +450,7 @@ const ComboPreview = ({ combo, dark }: ComboPreviewProps) => {
           </div>
         ))}
       </div>
+      <div className="px-3 py-2 text-xs" style={sec("footer")}>H&O · Arts & Crafts Studio</div>
     </div>
   );
 };
@@ -487,10 +489,13 @@ const COLOR_FIELDS: { key: keyof ThemeColors; label: string }[] = [
 ];
 
 const SECTION_LABEL: Record<string, string> = {
+  header: "헤더",
   hero: "히어로",
   gallery_preview: "작품 미리보기",
   studio_preview: "스튜디오 소개",
   recent_posts: "최근 소식",
+  footer: "푸터",
+  board: "게시판 목록",
 };
 
 /** Deep copy so editing a draft never mutates the built-in combos. */
@@ -499,6 +504,8 @@ const cloneCombo = (c: DesignCombo): DesignCombo => JSON.parse(JSON.stringify(c)
 /** Design library: browse, edit, save and apply full design combinations. */
 const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
   const [previewDark, setPreviewDark] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<[string, string]>([DESIGN_COMBOS[0].id, DESIGN_COMBOS[1].id]);
   const [appliedId, setAppliedId] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedCombo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -692,6 +699,8 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
     setDeleteTarget(null);
   };
 
+  const allCombos = [...saved, ...DESIGN_COMBOS];
+
   const renderCard = (combo: DesignCombo, rowId: string | null) => (
     <div key={combo.id} className="rounded-lg border bg-card p-3">
       <ComboPreview combo={combo} dark={previewDark} />
@@ -730,6 +739,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
         버튼 {BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · 모서리 {combo.style.radius ?? "0.5rem"} · 글자 {Math.round((combo.style.fontScale ?? 1) * 100)}% · 여백 {Math.round((combo.style.spacingScale ?? 1) * 100)}%
       </div>
       <div className="mt-3 flex gap-2">
+        <Button size="sm" variant="outline" aria-label={`${combo.name} 비교`} title="조합 비교" onClick={() => { setCompareIds([combo.id, allCombos.find((c) => c.id !== combo.id)?.id ?? combo.id]); setCompareOpen(true); }}><Columns2 className="h-4 w-4" /></Button>
         <Button size="sm" variant="secondary" className="flex-1" onClick={() => apply(combo)}>
           적용
         </Button>
@@ -762,7 +772,8 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
           <LibraryBig className="h-5 w-5" />
           디자인 라이브러리
         </CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setCompareOpen(true)}><Columns2 className="mr-1 h-4 w-4" />조합 비교</Button>
           <Button size="sm" onClick={createPalette}>
             <Plus className="mr-1 h-4 w-4" /> 팔레트 만들기
           </Button>
@@ -792,6 +803,35 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
           {DESIGN_COMBOS.map((combo) => renderCard(combo, null))}
         </div>
       </CardContent>
+
+      <Dialog open={compareOpen} onOpenChange={setCompareOpen}>
+        <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto">
+          <DialogHeader><DialogTitle>조합 비교</DialogTitle></DialogHeader>
+          <div className="flex items-center gap-2"><Label htmlFor="compare-dark">다크 미리보기</Label><Switch id="compare-dark" checked={previewDark} onCheckedChange={setPreviewDark} /></div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-6">
+            {compareIds.map((id, index) => {
+              const combo = allCombos.find((c) => c.id === id) ?? DESIGN_COMBOS[index];
+              const palette = previewDark ? { ...combo.light, ...combo.dark } : combo.light;
+              return <div key={index} className="min-w-0 space-y-3">
+                <Label htmlFor={`compare-${index}`}>{index === 0 ? "왼쪽 조합" : "오른쪽 조합"}</Label>
+                <select id={`compare-${index}`} className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={combo.id} onChange={(e) => setCompareIds((ids) => index === 0 ? [e.target.value, ids[1]] : [ids[0], e.target.value])}>
+                  {allCombos.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <ComboPreview combo={combo} dark={previewDark} />
+                <dl className="space-y-2 break-words text-xs">
+                  <div><dt className="text-muted-foreground">텍스트</dt><dd>{palette.headingColor ?? palette.foreground} / {palette.bodyColor ?? palette.foreground}</dd></div>
+                  <div><dt className="text-muted-foreground">버튼 · 모서리</dt><dd>{BUTTON_LABEL[combo.style.buttonStyle ?? "solid"]} · {combo.style.radius ?? "0.5rem"}</dd></div>
+                  <div><dt className="text-muted-foreground">폰트</dt><dd>{combo.fonts.heading}<br />{combo.fonts.body}</dd></div>
+                  <div><dt className="text-muted-foreground">글자 · 여백</dt><dd>{Math.round((combo.style.fontScale ?? 1) * 100)}% · {Math.round((combo.style.spacingScale ?? 1) * 100)}%</dd></div>
+                  <div><dt className="text-muted-foreground">그라데이션</dt><dd>{combo.gradient[previewDark ? "dark" : "light"].join(" → ")}</dd></div>
+                  {Object.entries(SECTION_LABEL).map(([key, label]) => <div key={key}><dt className="text-muted-foreground">{label}</dt><dd>{combo.sectionColors[key]?.[previewDark ? "dark" : "light"]?.background ?? palette.background} / {combo.sectionColors[key]?.[previewDark ? "dark" : "light"]?.foreground ?? palette.foreground}</dd></div>)}
+                </dl>
+              </div>;
+            })}
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setCompareOpen(false)}>닫기</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Editor */}
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
@@ -895,7 +935,7 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs">섹션 배경 ({draftDark ? "다크" : "라이트"})</Label>
+                  <Label className="text-xs">섹션 배경·글자 ({draftDark ? "다크" : "라이트"})</Label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {Object.keys(SECTION_LABEL).map((key) => (
                       <div key={key} className="space-y-1">
@@ -914,6 +954,10 @@ const DesignLibrary = ({ theme, onApply }: DesignLibraryProps) => {
                             placeholder="비우면 기본 배경"
                             onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "background", e.target.value)}
                           />
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Input type="color" className="h-9 w-11 shrink-0 cursor-pointer p-1" aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 글자 색 선택`} value={themeHslToHex(draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.foreground ?? draft.light.foreground)} onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "foreground", hexToThemeHsl(e.target.value))} />
+                          <Input aria-label={`${draftDark ? "다크" : "라이트"} ${SECTION_LABEL[key]} 글자 HSL`} placeholder="비우면 기본 글자" value={draft.sectionColors[key]?.[draftDark ? "dark" : "light"]?.foreground ?? ""} onChange={(e) => patchSection(key, draftDark ? "dark" : "light", "foreground", e.target.value)} />
                         </div>
                       </div>
                     ))}

@@ -87,9 +87,9 @@ const Gallery = () => {
         <meta property="og:title" content="갤러리 — H&O 연 스튜디오" />
       </Helmet>
       <Navbar />
-      <main className="flex-1">
+      <main data-section="gallery_preview" className="theme-transition flex-1">
         {/* Hero */}
-        <section className="relative flex items-center justify-center bg-warm/30 py-24 md:py-36">
+        <section data-section="hero" className="relative flex items-center justify-center bg-warm/30 py-24 md:py-36">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
