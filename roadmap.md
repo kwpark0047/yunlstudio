@@ -1,5 +1,5 @@
-- [ ] Select colors from a real artwork, create and apply a design combination, then show a visitor-screen capture.
-- [ ] Verify the applied buttons, corners, font size, section spacing, and gradient together on the visitor screen.
-- [ ] Add individually selectable header, hero, gallery, recent-news, and footer colors to the design library and apply them on the home page.
-- [ ] Inspect mobile theme switching, posts, and artwork listings; refine mobile layout where needed.
-- [ ] Compare two design combinations side by side and verify text, buttons, sections, fonts, and gradients.
+- [x] Select colors from a real artwork, create and apply a design combination, then show a visitor-screen capture.
+- [x] Verify the applied buttons, corners, font size, section spacing, and gradient together on the visitor screen.
+- [x] Add individually selectable header, hero, gallery, recent-news, and footer colors to the design library and apply them on the home page.
+- [x] Inspect mobile theme switching, posts, and artwork listings; refine mobile layout where needed.
+- [x] Compare two design combinations side by side and verify text, buttons, sections, fonts, and gradients.
