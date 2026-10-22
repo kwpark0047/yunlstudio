@@ -3,4 +3,4 @@
 - [x] Add individually selectable header, hero, gallery, recent-news, and footer colors to the design library and apply them on the home page.
 - [x] Inspect mobile theme switching, posts, and artwork listings; refine mobile layout where needed.
 - [x] Compare two design combinations side by side and verify text, buttons, sections, fonts, and gradients.
-- [ ] Verify board posts and gallery artworks use real data and that preview cards and recent news reflect them.
+- [x] Verify board posts and gallery artworks use real data and that preview cards and recent news reflect them.
