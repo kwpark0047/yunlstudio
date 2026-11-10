@@ -62,6 +62,7 @@ const Board = () => {
       const { data, error } = await supabase
         .from("posts")
         .select("*, comments:comments(count)")
+        .order("is_notice", { ascending: false })
         .order("created_at", { ascending: false })
         .range(from, to);
       if (error) throw error;
@@ -235,6 +236,7 @@ const Board = () => {
                       >
                         <div className="min-w-0 flex-1">
                          <h2 className="font-serif text-base font-medium transition-colors group-hover:text-primary md:text-lg truncate">
+                            {post.is_notice && <span className="mr-2 inline-block rounded bg-primary px-1.5 py-0.5 align-middle font-sans text-[11px] text-primary-foreground">공지</span>}
                             {sanitizeText(post.title)}
                          </h2>
                           <div className="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
