@@ -5,7 +5,7 @@ import { withLogging } from "../log";
 export default defineTool({
   name: "list_announcements",
   title: "Active announcements",
-  description: "Return currently active site-wide announcement banners.",
+  description: "Return board posts marked as notices (shown in the site-wide banner).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: withLogging<Record<string, never>>("list_announcements", async () => {
@@ -15,9 +15,9 @@ export default defineTool({
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
     const { data, error } = await supabase
-      .from("announcements")
-      .select("id, message, link_url, is_active, created_at")
-      .eq("is_active", true)
+      .from("posts")
+      .select("id, title, created_at")
+      .eq("is_notice", true)
       .order("created_at", { ascending: false });
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };

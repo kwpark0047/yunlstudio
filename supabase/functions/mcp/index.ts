@@ -128,7 +128,7 @@ import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
 var list_announcements_default = defineTool3({
   name: "list_announcements",
   title: "Active announcements",
-  description: "Return currently active site-wide announcement banners.",
+  description: "Return board posts marked as notices (shown in the site-wide banner).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: withLogging("list_announcements", async () => {
@@ -137,7 +137,7 @@ var list_announcements_default = defineTool3({
       process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
-    const { data, error } = await supabase.from("announcements").select("id, message, link_url, is_active, created_at").eq("is_active", true).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("posts").select("id, title, created_at").eq("is_notice", true).order("created_at", { ascending: false });
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
