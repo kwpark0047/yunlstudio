@@ -4,5 +4,5 @@
 - [x] Inspect mobile theme switching, posts, and artwork listings; refine mobile layout where needed.
 - [x] Compare two design combinations side by side and verify text, buttons, sections, fonts, and gradients.
 - [x] Verify board posts and gallery artworks use real data and that preview cards and recent news reflect them.
-- [ ] 공지 관리를 게시판 게시글(공지 표시)로 통합
-- [ ] Google·AI 검색 노출 점검, 문제 수정, 상위 노출 키워드 추천
+- [x] 공지 관리를 게시판 게시글(공지 표시)로 통합
+- [x] Google·AI 검색 노출 점검, 문제 수정, 상위 노출 키워드 추천
