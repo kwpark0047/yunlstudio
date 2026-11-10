@@ -277,6 +277,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          is_notice: boolean
           title: string
           updated_at: string
           views: number
@@ -287,6 +288,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          is_notice?: boolean
           title: string
           updated_at?: string
           views?: number
@@ -297,6 +299,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          is_notice?: boolean
           title?: string
           updated_at?: string
           views?: number

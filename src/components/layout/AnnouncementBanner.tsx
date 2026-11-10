@@ -29,13 +29,19 @@ const AnnouncementBanner = () => {
     queryKey: ["public-announcements"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("announcements")
-        .select("id,message,link_url,background_color,text_color")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false });
+        .from("posts")
+        .select("id,title")
+        .eq("is_notice", true)
+        .order("created_at", { ascending: false })
+        .limit(5);
       if (error) throw error;
-      return data as Announcement[];
+      return (data ?? []).map<Announcement>((p) => ({
+        id: p.id,
+        message: p.title,
+        link_url: `/board/${p.id}`,
+        background_color: "hsl(var(--primary))",
+        text_color: "hsl(var(--primary-foreground))",
+      }));
     },
     staleTime: 60_000,
   });

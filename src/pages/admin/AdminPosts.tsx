@@ -6,6 +6,8 @@ import { postSchema } from "@/lib/validations/board";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -20,8 +22,8 @@ const AdminPosts = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingPost, setEditingPost] = useState<{ id: string; title: string; content: string } | null>(null);
-  const [form, setForm] = useState({ title: "", content: "" });
+  const [editingPost, setEditingPost] = useState<{ id: string; title: string; content: string; is_notice?: boolean } | null>(null);
+  const [form, setForm] = useState({ title: "", content: "", is_notice: false });
   const [formErrors, setFormErrors] = useState<{ title?: string; content?: string }>({});
 
   const { data: posts, isLoading } = useQuery({
@@ -30,6 +32,7 @@ const AdminPosts = () => {
       const { data, error } = await supabase
         .from("posts")
         .select("*, comments:comments(count)")
+        .order("is_notice", { ascending: false })
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -48,13 +51,14 @@ const AdminPosts = () => {
       if (editingPost) {
         const { error } = await supabase
           .from("posts")
-          .update({ title: result.data.title, content: result.data.content })
+          .update({ title: result.data.title, content: result.data.content, is_notice: form.is_notice })
           .eq("id", editingPost.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("posts").insert({
           title: result.data.title,
           content: result.data.content,
+          is_notice: form.is_notice,
           author_id: user!.id,
           author_name:
             user!.user_metadata?.display_name ||
@@ -67,6 +71,7 @@ const AdminPosts = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["recent-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["public-announcements"] });
       setDialogOpen(false);
       resetForm();
       toast({ title: editingPost ? "수정되었습니다" : "게시글이 작성되었습니다" });
@@ -86,19 +91,20 @@ const AdminPosts = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["recent-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["public-announcements"] });
       toast({ title: "삭제되었습니다" });
     },
   });
 
   const resetForm = () => {
-    setForm({ title: "", content: "" });
+    setForm({ title: "", content: "", is_notice: false });
     setFormErrors({});
     setEditingPost(null);
   };
 
-  const openEdit = (post: { id: string; title: string; content: string }) => {
+  const openEdit = (post: { id: string; title: string; content: string; is_notice?: boolean }) => {
     setEditingPost(post);
-    setForm({ title: post.title, content: post.content });
+    setForm({ title: post.title, content: post.content, is_notice: !!post.is_notice });
     setDialogOpen(true);
   };
 
@@ -146,6 +152,13 @@ const AdminPosts = () => {
                 />
                 {formErrors.content && <p className="mt-1 text-xs text-destructive">{formErrors.content}</p>}
               </div>
+              <label className="flex items-center justify-between gap-4 rounded-md border border-border/60 p-3">
+                <span>
+                  <span className="block text-sm font-medium">공지로 게시</span>
+                  <span className="block text-xs text-muted-foreground">게시판 맨 위에 고정되고, 사이트 상단 공지 배너에 제목이 표시됩니다</span>
+                </span>
+                <Switch checked={form.is_notice} onCheckedChange={(v) => setForm({ ...form, is_notice: v })} aria-label="공지로 게시" />
+              </label>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
                   취소
@@ -172,7 +185,7 @@ const AdminPosts = () => {
             {posts.map((post) => (
               <div key={post.id} className="flex items-center justify-between gap-4 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium truncate">{post.title}</p>
+                  <p className="flex items-center gap-2 text-sm font-medium"><span className="truncate">{post.title}</span>{post.is_notice && <Badge className="shrink-0">공지</Badge>}</p>
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{post.author_name}</span>
                     <span>{formatDate(post.created_at)}</span>

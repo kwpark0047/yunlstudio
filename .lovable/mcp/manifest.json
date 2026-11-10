@@ -73,7 +73,7 @@
       {
         "name": "list_announcements",
         "title": "Active announcements",
-        "description": "Return currently active site-wide announcement banners.",
+        "description": "Return board posts marked as notices (shown in the site-wide banner).",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,

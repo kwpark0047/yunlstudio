@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import Index from "./pages/Index";
@@ -25,7 +25,6 @@ import AdminPosts from "./pages/admin/AdminPosts";
 import AdminRoles from "./pages/admin/AdminRoles";
 import AdminTheme from "./pages/admin/AdminTheme";
 import AdminReservations from "./pages/admin/AdminReservations";
-import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminEdgeLogs from "./pages/admin/AdminEdgeLogs";
 import AdminSessions from "./pages/admin/AdminSessions";
 import AdminMcpLogs from "./pages/admin/AdminMcpLogs";
@@ -76,7 +75,7 @@ const App = () => (
               <Route path="theme" element={<AdminTheme />} />
               <Route path="reservations" element={<AdminReservations />} />
               <Route path="sessions" element={<AdminSessions />} />
-              <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="announcements" element={<Navigate to="/admin/posts" replace />} />
               <Route path="edge-logs" element={<AdminEdgeLogs />} />
               <Route path="mcp-logs" element={<AdminMcpLogs />} />
             </Route>
