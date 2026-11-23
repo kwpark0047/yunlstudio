@@ -5,6 +5,7 @@ import {
   logRequest,
   type RequestOutcome,
 } from "../_shared/log-request.ts";
+import { alreadySent, FRESH_WINDOW_MS, getCallerId, isStaff } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,10 +58,11 @@ serve(async (req) => {
     }
     rowId = id;
     const emailType: "created" | "cancelled" = type === "cancelled" ? "cancelled" : "created";
+    requestBody = { id, type: emailType };
 
     const { data: row, error: fetchError } = await admin
       .from("reservations")
-      .select("name, phone, email, preferred_date, artwork_size, message, participants, session_id, program_sessions(session_date, start_time, end_time, notes)")
+      .select("user_id, status, created_at, name, phone, email, preferred_date, artwork_size, message, participants, session_id, program_sessions(session_date, start_time, end_time, notes)")
       .eq("id", id)
       .maybeSingle();
 
@@ -72,6 +74,22 @@ serve(async (req) => {
         "not_found",
         "row_not_found",
       );
+    }
+
+    // Authorization: only the owner/staff, and only once per event
+    const callerId = await getCallerId(req);
+    const staff = await isStaff(admin, callerId);
+    const r = row as any;
+    const isOwner = !!r.user_id && r.user_id === callerId;
+    let allowed = false;
+    if (emailType === "cancelled") {
+      allowed = r.status === "cancelled" && (isOwner || staff);
+    } else {
+      const fresh = Date.now() - new Date(r.created_at).getTime() < FRESH_WINDOW_MS;
+      allowed = staff || (fresh && (r.user_id ? isOwner : true));
+    }
+    if (!allowed || (!staff && await alreadySent(admin, ENDPOINT, id, emailType))) {
+      return await respond(403, { error: GENERIC_ERROR }, "bad_request", "forbidden");
     }
 
     const { name, phone, email, preferred_date, artwork_size, message, participants } = row as any;

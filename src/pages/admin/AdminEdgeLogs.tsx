@@ -228,7 +228,7 @@ const AdminEdgeLogs = () => {
           case "ip":
             return log.ip ?? "";
           case "user_agent":
-            return (log.user_agent ?? "").replace(/"/g, '""');
+            return log.user_agent ?? "";
           case "error_code":
             return log.error_code ?? "";
           default:
@@ -238,7 +238,11 @@ const AdminEdgeLogs = () => {
     );
 
     const csvContent = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .map((row) => row.map((cell) => {
+        let v = String(cell);
+        if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+        return `"${v.replace(/"/g, '""')}"`;
+      }).join(","))
       .join("\n");
 
     const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });

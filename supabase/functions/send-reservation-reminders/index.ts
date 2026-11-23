@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getAdminClient } from "../_shared/log-request.ts";
+import { getCallerId, isServiceRole, isStaff } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +72,12 @@ serve(async (req) => {
   }
 
   const admin = getAdminClient();
+  if (!isServiceRole(req) && !(await isStaff(admin, await getCallerId(req)))) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
   let triggeredBy = "cron";
   try {
     const body = await req.clone().json();

@@ -5,6 +5,7 @@ import {
   logRequest,
   type RequestOutcome,
 } from "../_shared/log-request.ts";
+import { alreadySent, FRESH_WINDOW_MS } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,10 +62,11 @@ serve(async (req) => {
       );
     }
     rowId = id;
+    requestBody = { id };
 
     const { data: row, error: fetchError } = await admin
       .from("inquiries")
-      .select("name, phone, email, subject, message")
+      .select("created_at, name, phone, email, subject, message")
       .eq("id", id)
       .maybeSingle();
 
@@ -76,6 +78,11 @@ serve(async (req) => {
         "not_found",
         "row_not_found",
       );
+    }
+
+    const fresh = Date.now() - new Date((row as any).created_at).getTime() < FRESH_WINDOW_MS;
+    if (!fresh || await alreadySent(admin, ENDPOINT, id)) {
+      return await respond(403, { error: GENERIC_ERROR }, "bad_request", "forbidden");
     }
 
     const { name, phone, email, subject, message } = row;
