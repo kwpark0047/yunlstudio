@@ -1,3 +1,4 @@
+import PotteryStudioIntro from "@/components/seo/PotteryStudioIntro";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -116,8 +117,8 @@ const Board = () => {
   return (
     <div className="theme-transition flex min-h-screen flex-col">
       <Helmet>
-        <title>게시판 — H&O 연 스튜디오</title>
-        <meta name="description" content="H&O 연 스튜디오의 공지사항과 새로운 소식을 확인하세요." />
+        <title>도예 공방 소식·공지 — H&O 연 스튜디오</title>
+        <meta name="description" content="서울 관악구 도예 공방 H&O 연 스튜디오의 도예 클래스 일정, 전시, 작품 소식과 공지사항을 확인하세요." />
         <link rel="canonical" href="https://yunlstudio.lovable.app/board" />
         <meta property="og:url" content="https://yunlstudio.lovable.app/board" />
         <meta property="og:title" content="게시판 — H&O 연 스튜디오" />
@@ -302,6 +303,7 @@ const Board = () => {
             )}
           </div>
         </section>
+        <PotteryStudioIntro variant="board" />
       </main>
       <Footer />
     </div>

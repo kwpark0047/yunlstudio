@@ -6,3 +6,7 @@
 - [x] Verify board posts and gallery artworks use real data and that preview cards and recent news reflect them.
 - [x] 공지 관리를 게시판 게시글(공지 표시)로 통합
 - [x] Google·AI 검색 노출 점검, 문제 수정, 상위 노출 키워드 추천
+- [x] 홈·갤러리·게시판 도예 공방 소개 섹션 + 제목/설명/사이트맵
+- [x] 작품 페이지 메타 태그(공방명·작가·카테고리·키워드)
+- [ ] 예약/취소/알림 이메일 — 점검 완료, 발송은 이메일 도메인 연결 대기(사용자)
+- [ ] /admin/storybook 팔레트 기반 디자인 시스템 쇼케이스

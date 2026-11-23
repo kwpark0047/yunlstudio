@@ -1,3 +1,4 @@
+import PotteryStudioIntro from "@/components/seo/PotteryStudioIntro";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,8 +81,8 @@ const Gallery = () => {
   return (
     <div className="flex min-h-screen flex-col">
       <Helmet>
-        <title>갤러리 — H&O 연 스튜디오</title>
-        <meta name="description" content="H&O 연 스튜디오의 도예와 테라코타 작품 컬렉션을 살펴보고 구매 문의를 남길 수 있습니다." />
+        <title>도예 공방 작품 갤러리 — H&O 연 스튜디오</title>
+        <meta name="description" content="서울 관악구 도예 공방 H&O 연 스튜디오에서 직접 빚은 도자기와 테라코타 작품을 살펴보고 구매 문의를 남겨 보세요." />
         <link rel="canonical" href="https://yunlstudio.lovable.app/gallery" />
         <meta property="og:url" content="https://yunlstudio.lovable.app/gallery" />
         <meta property="og:title" content="갤러리 — H&O 연 스튜디오" />
@@ -184,6 +185,7 @@ const Gallery = () => {
             )}
           </div>
         </section>
+        <PotteryStudioIntro variant="gallery" />
       </main>
       <Footer />
 

@@ -36,7 +36,7 @@ const ArtworkDetail = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("gallery_artworks")
-        .select("*")
+        .select("*, gallery_categories(name)")
         .eq("id", id!)
         .maybeSingle();
       if (error) throw error;
@@ -106,6 +106,12 @@ const ArtworkDetail = () => {
     artwork.description?.slice(0, 155) ??
     `${artwork.title}${artwork.artist ? ` · ${artwork.artist}` : ""} — H&O 연 스튜디오 작품 상세 정보와 구매 문의.`;
 
+  const STUDIO = "H&O 연 스튜디오";
+  const categoryName = (artwork as Artwork & { gallery_categories?: { name: string } | null }).gallery_categories?.name ?? null;
+  const keywords = [artwork.title, artwork.artist, categoryName, artwork.medium, STUDIO, "도예 공방", "도자기 공방", "서울 도자기 공방", "핸드메이드 도자기"]
+    .filter(Boolean)
+    .join(", ");
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "VisualArtwork",
@@ -117,6 +123,9 @@ const ArtworkDetail = () => {
     creator: artwork.artist ? { "@type": "Person", name: artwork.artist } : undefined,
     dateCreated: artwork.year ?? undefined,
     url: canonical,
+    genre: categoryName ?? undefined,
+    keywords,
+    publisher: { "@type": "LocalBusiness", name: STUDIO, url: "https://yunlstudio.lovable.app/" },
   };
 
   return (
@@ -130,6 +139,12 @@ const ArtworkDetail = () => {
         <meta property="og:image" content={artwork.image_url} />
         <meta property="og:url" content={canonical} />
         <meta property="og:type" content="article" />
+        <meta property="og:site_name" content={STUDIO} />
+        <meta name="keywords" content={keywords} />
+        {artwork.artist && <meta name="author" content={artwork.artist} />}
+        {artwork.artist && <meta property="article:author" content={artwork.artist} />}
+        {categoryName && <meta property="article:section" content={categoryName} />}
+        <meta property="article:publisher" content={STUDIO} />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
       <Navbar />

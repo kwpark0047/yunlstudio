@@ -6,6 +6,7 @@ import {
   Users,
   Home,
   Palette,
+  BookOpen,
   CalendarCheck,
   Megaphone,
   Activity,
@@ -28,6 +29,7 @@ import {
 const menuItems = [
   { title: "대시보드", url: "/admin", icon: LayoutDashboard },
   { title: "테마 설정", url: "/admin/theme", icon: Palette },
+  { title: "디자인 스토리북", url: "/admin/storybook", icon: BookOpen },
   { title: "스튜디오 편집", url: "/admin/studio", icon: FileText },
   { title: "갤러리 관리", url: "/admin/gallery", icon: Image },
   { title: "게시판 관리", url: "/admin/posts", icon: Newspaper },

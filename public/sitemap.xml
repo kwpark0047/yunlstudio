@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://yunlstudio.lovable.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://yunlstudio.lovable.app/studio</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://yunlstudio.lovable.app/program</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://yunlstudio.lovable.app/gallery</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://yunlstudio.lovable.app/board</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/</loc><lastmod>2026-11-23</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery</loc><lastmod>2026-11-23</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/studio</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/program</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/board</loc><lastmod>2026-11-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/73868cf5-4121-444c-be02-4ed914a66987</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/b8fcd5ad-21dd-4598-97a7-df44d2df7850</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/63addfca-df39-4cf7-91eb-1df2d6f68a07</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/6308b76f-6a8d-4fca-8c4b-1450b1f7b6f1</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/927c5319-65f5-4549-b0f4-0b360d82082b</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/23640f21-14da-4e90-91a8-7a4d0cfd0a34</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/b10267e3-0de6-484c-8b4a-f623d717f451</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/b292d5a9-4282-456c-8183-c26306750aa6</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/0a91c63c-9c69-47b3-a43f-42365b253aca</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/4d6b6b5e-17b0-4390-8ec9-a36196abfb3b</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/8fbb1ee2-300c-40d3-948d-1d0294a04d08</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/3cb942c2-b3ed-4e9a-a730-f3a557cf8a69</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/6302bd0f-80e5-4a08-84ee-48a6b0e9407b</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/70691ffc-f71c-4a08-84cd-5f58a3696846</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/2bfe25d1-adf5-457e-8469-e8653c7bc667</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/00455dc2-067d-43dd-8dcd-8c9ef97a8e55</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/5332df5d-3e63-469a-80e4-e25bf9ab991c</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yunlstudio.lovable.app/gallery/e0b0c510-5a47-4460-b86a-2e1b4c1eff1c</loc><lastmod>2026-11-23</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

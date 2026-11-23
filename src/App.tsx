@@ -24,6 +24,7 @@ import AdminGallery from "./pages/admin/AdminGallery";
 import AdminPosts from "./pages/admin/AdminPosts";
 import AdminRoles from "./pages/admin/AdminRoles";
 import AdminTheme from "./pages/admin/AdminTheme";
+import AdminStorybook from "./pages/admin/AdminStorybook";
 import AdminReservations from "./pages/admin/AdminReservations";
 import AdminEdgeLogs from "./pages/admin/AdminEdgeLogs";
 import AdminSessions from "./pages/admin/AdminSessions";
@@ -73,6 +74,7 @@ const App = () => (
               <Route path="posts" element={<AdminPosts />} />
               <Route path="roles" element={<AdminRoles />} />
               <Route path="theme" element={<AdminTheme />} />
+              <Route path="storybook" element={<AdminStorybook />} />
               <Route path="reservations" element={<AdminReservations />} />
               <Route path="sessions" element={<AdminSessions />} />
               <Route path="announcements" element={<Navigate to="/admin/posts" replace />} />

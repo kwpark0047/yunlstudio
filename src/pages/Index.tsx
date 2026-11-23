@@ -1,3 +1,4 @@
+import PotteryStudioIntro from "@/components/seo/PotteryStudioIntro";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import AnnouncementBanner from "@/components/layout/AnnouncementBanner";
@@ -21,8 +22,8 @@ const Index = () => {
   return (
     <div className="theme-transition flex min-h-screen flex-col">
       <Helmet>
-        <title>H&O 연 스튜디오 — 손으로 빚은 공예와 갤러리</title>
-        <meta name="description" content="1992년부터 이어온 서울의 공예 스튜디오. 핸드메이드 도예와 테라코타 갤러리, 체험 클래스를 소개합니다." />
+        <title>H&O 연 스튜디오 — 서울 관악구 도예 공방 · 도자기 체험</title>
+        <meta name="description" content="1992년부터 이어온 서울 관악구 낙성대 도예 공방. 핸드메이드 도자기·테라코타 작품 갤러리와 도예 체험 클래스를 만나보세요." />
         <link rel="canonical" href="https://yunlstudio.lovable.app/" />
         <meta property="og:url" content="https://yunlstudio.lovable.app/" />
       </Helmet>
@@ -37,7 +38,7 @@ const Index = () => {
             </div>
           ) : null;
         })}
-
+        <PotteryStudioIntro variant="home" />
       </main>
       <Footer />
     </div>
