@@ -1,6 +1,9 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { DESIGN_COMBOS } from "@/components/admin/theme/DesignLibrary";
-import type { ButtonStyle } from "@/hooks/useTheme";
+import { useTheme, type ButtonStyle, type ThemeSettings } from "@/hooks/useTheme";
+import { Button } from "@/components/ui/button";
+import { Check, Loader2 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 import { themeHslToHex } from "@/lib/palette";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -27,6 +30,8 @@ const Story = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 const AdminStorybook = () => {
+  const { theme, setTheme, saveTheme } = useTheme();
+  const [saving, setSaving] = useState(false);
   const [comboId, setComboId] = useState(DESIGN_COMBOS[0].id);
   const [dark, setDark] = useState(false);
   const combo = DESIGN_COMBOS.find((c) => c.id === comboId) ?? DESIGN_COMBOS[0];
@@ -81,6 +86,27 @@ const AdminStorybook = () => {
     return { ...base, color: `hsl(var(--sb-bg))`, background: `hsl(${col})` };
   };
 
+  const applyDesign = async () => {
+    const next: ThemeSettings = {
+      ...theme,
+      colors: combo.light,
+      darkColors: combo.dark,
+      fonts: combo.fonts,
+      sectionColors: combo.sectionColors,
+      style: { ...combo.style, radius: r, buttonStyle, fontScale: scale, gradient: combo.gradient },
+    };
+    setSaving(true);
+    try {
+      await saveTheme(next);
+      setTheme(next);
+      toast({ title: "디자인이 저장되고 사이트에 적용되었습니다", description: combo.name });
+    } catch {
+      toast({ title: "디자인 저장 실패", description: "다시 시도해 주세요.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const swatches: [string, string | undefined][] = [
     ["주요", c.primary], ["보조", c.secondary], ["강조", c.accent], ["배경", c.background], ["전경", c.foreground],
     ["제목", c.headingColor], ["본문", c.bodyColor], ["흐린 글자", c.mutedColor], ["링크", c.linkColor],
@@ -90,7 +116,7 @@ const AdminStorybook = () => {
     <div className="space-y-6">
       <div>
         <h1 className="font-serif text-2xl">디자인 스토리북</h1>
-        <p className="text-sm text-muted-foreground">팔레트 조합을 골라 버튼·글자·카드·섹션이 어떻게 보이는지 바로 확인합니다. 사이트에는 적용되지 않아요.</p>
+
       </div>
 
       <Card>
@@ -121,6 +147,12 @@ const AdminStorybook = () => {
             <Switch id="sb-dark" checked={dark} onCheckedChange={setDark} />
             <Label htmlFor="sb-dark">다크 모드</Label>
           </div>
+          <div className="md:col-span-3 flex items-end justify-end">
+            <Button onClick={applyDesign} disabled={saving}>
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+              저장하고 적용
+            </Button>
+          </div>
           <div className="space-y-2 md:col-span-2">
             <Label>글자 크기 ×{scale.toFixed(2)}</Label>
             <Slider min={0.85} max={1.2} step={0.05} value={[scale]} onValueChange={([v]) => setFontScale(v)} />
@@ -140,7 +172,7 @@ const AdminStorybook = () => {
               <div key={name} className="text-xs">
                 <div className="h-14 border" style={{ background: `hsl(${v})`, borderRadius: r }} />
                 <p className="mt-1">{name}</p>
-                <p style={{ color: "hsl(var(--sb-muted))" }}>{themeHslToHex(v!)}</p>
+                <p style={{ color: "hsl(var(--sb-muted))" }}>{themeHslToHex(v ?? c.foreground)}</p>
               </div>
             ))}
           </div>
