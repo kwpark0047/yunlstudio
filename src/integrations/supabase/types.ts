@@ -26,6 +26,7 @@ export type Database = {
           text_color: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           background_color?: string
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           author_name: string
@@ -98,6 +100,7 @@ export type Database = {
           status_code: number | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           endpoint: string
@@ -141,6 +144,7 @@ export type Database = {
           updated_at: string
           year: string | null
         }
+        ComputedFields: never
         Insert: {
           artist?: string | null
           category_id?: string | null
@@ -190,6 +194,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -215,6 +220,7 @@ export type Database = {
           status: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -248,6 +254,7 @@ export type Database = {
           output: Json | null
           tool_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_ms?: number | null
@@ -282,6 +289,7 @@ export type Database = {
           updated_at: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           author_name: string
@@ -315,6 +323,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -345,6 +354,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
@@ -381,6 +391,7 @@ export type Database = {
           status: string
           triggered_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -431,6 +442,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           artwork_size?: string
           created_at?: string
@@ -480,15 +492,16 @@ export type Database = {
           created_at: string
           id: string
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           setting_key: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -496,7 +509,7 @@ export type Database = {
           created_at?: string
           id?: string
           setting_key?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -513,6 +526,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -537,33 +551,34 @@ export type Database = {
       }
       theme_presets: {
         Row: {
-          colors: Json
+          colors: NonNullable<Json>
           created_at: string
           created_by: string | null
           description: string | null
-          fonts: Json
+          fonts: NonNullable<Json>
           id: string
           name: string
           thumbnail_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           description?: string | null
-          fonts?: Json
+          fonts?: NonNullable<Json>
           id?: string
           name: string
           thumbnail_url?: string | null
           updated_at?: string
         }
         Update: {
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           description?: string | null
-          fonts?: Json
+          fonts?: NonNullable<Json>
           id?: string
           name?: string
           thumbnail_url?: string | null
@@ -578,6 +593,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
