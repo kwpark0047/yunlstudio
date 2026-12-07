@@ -8,6 +8,13 @@
       "when": 1794284831783,
       "tag": "0000_posts_is_notice",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796628626811,
+      "tag": "0001_restrict_legacy_announcement_visibility",
+      "breakpoints": true
     }
   ]
 }

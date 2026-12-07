@@ -3,3 +3,4 @@
 - Render comparison designs with the same ComboPreview as library cards so previews use the same data and style interpretation.
 
 - Apply storybook designs through the shared theme provider with both palettes, sections, fonts, and style tokens; mode switching must change only the mode so the selected design stays intact.
+- Legacy announcements expose only active rows publicly and grant staff a separate read-all policy, so hidden records stay private without blocking editorial access.
